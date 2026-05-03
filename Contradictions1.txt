@@ -1,0 +1,896 @@
+                                                         Incongruence Identification in Eyewitness Testimony
+
+
+                                                              Akshara Nair Zeba Afroz Md Shad Akhtar
+                                                                       IIIT-Delhi, New Delhi, India
+                                                        {akshara22008, zebaa, shad.akhtar}@iiitd.ac.in
+
+
+
+
+                                                                                                   Context: What did the girl with black curly hair do after reaching the house of a man in the black jacket?
+                                                               Abstract                            Testimony T 1: So, when she reached [Frederick’s         Testimony T 2: When she get there, she found a
+                                                                                                   house, she knocked, then she hid. When Frederick         boy so she thought he might be the son of that per-
+                                                                                                   came out, she snapped his neck and killed him]I1 .       son so [she didn’t want to kill him but he attacked
+                                            Incongruence detection in eyewitness’ narra-           Then she entered the house to check for other mem-
+                                                                                                   bers. Going to the first floor, she knocked on a
+                                                                                                                                                            on that curly hair girl then in response to that curly
+                                                                                                                                                            hair girl like killed him]I1 and then she entered
+                                            tives is critical for understanding the reliability    door, a man came out, and [she threw him off the
+                                                                                                   roof, causing him to die]I2 . Then she entered the
+                                                                                                                                                            in that person’s house and she knock the door in
+                                                                                                                                                            which that person was there and and hide in a cor-
+arXiv:2502.05650v1 [cs.CL] 8 Feb 2025
+
+
+
+
+                                            of testimonies, yet traditional approaches of-         room from which the man came, where she found
+                                                                                                   a woman lying on the bed, whom she proceeded to
+                                                                                                                                                            ner and then that man cried that who is this but she
+                                                                                                                                                            didn’t reply and then [when he opened the door she
+                                            ten fail to address the nuanced inconsistencies        shoot.                                                   killed and she attacked that man with the knife and
+                                                                                                                                                            killed him]I2 .
+                                            inherent in such accounts. In this paper, we           Identified Incongruences:
+
+                                            introduce a novel task of incongruence detec-             • I1 : T 1 and T 2 describe different sequences and outcomes for the girl’s actions upon arriving at the
+                                                                                                        house., In T1, she kills someone inside the house after knocking on the door, while in T2, she kills
+                                            tion in eyewitness testimonies. Given a pair                Frederick immediately after he opens the door and before checking for other members.
+
+                                            of testimonies consisting of multiple pairs of            • I2 : T 1 describes a knife attack leading to death, whereas T2 describes a man falling from the roof.
+
+                                            questions and answers by two subjects, we iden-
+                                            tify contextually-related incongruence between        Table 1: For a given context, T1 and T2 are testimonies
+                                            the two subjects. We also mark the span of            from two witnesses taken in isolation. I1 and I2 are the
+                                            incongruence in the utterances. To achieve            spans of identified incongruencies.
+                                            this, we develop MIND (MultI-eyewitNess
+                                            Deception) – a comprehensive dataset consist-
+                                            ing of 2,979 pairs of contextually related an-         incongruence can occur for various point of refer-
+                                            swers designed to capture both explicit and            ences, such as the order of events, descriptions of
+                                            implicit contradictions. Further, we propose           the people involved, specifics of the activities com-
+                                            an INstruction-TunEd iNcongruity Detection             mitted, etc. These inconsistencies call into question
+                                            framework based on the 6W s and Multi-Hop              the entire knowledge of the event and raise serious
+                                            reasoning approach, aka. INTEND. Drawing
+                                                                                                   doubts about the testimonies’ trustworthiness and
+                                            from investigative techniques, INTEND ad-
+                                            dresses the task as a cloze-style problem, con-        credibility. Historically, research on eyewitness tes-
+                                            centrating on the who, what, when, where, and          timony has concentrated chiefly on the linguistic
+                                            why aspects of the context. Our findings show          examination of individual narratives (Doggett and
+                                            that prompt tuning, especially when utilizing          Cantarero, 2016; Solà-Sales et al., 2023; Greenspan
+                                            our proposed framework, enhances the detec-            et al., 2024), often limiting the analysis to one per-
+                                            tion of incongruences by a margin of +5.63%.           spective and interaction with other testimonies has
+                                            We compare our approach with multiple fine-
+                                                                                                   been rarely explored. These approaches limit our
+                                            tuning and prompt-tuning techniques on MLMs
+                                            and LLMs. Empirical results demonstrate con-
+                                                                                                   knowledge of how inconsistencies occur and how
+                                            vincing performance improvements in F1-score           they affect the overall narrative of an event and its
+                                            over fine-tuned and regular prompt-tuned tech-         key details.
+                                            niques, highlighting the effectiveness of our             Traditional approaches for contradiction detec-
+                                            approach.                                              tion have relied on explicit linguistic cues like
+                                                                                                   antonym, negation, and quantitative incompatibil-
+                                        1   Introduction
+                                                                                                   ities to discover contradictions. For instance, the
+                                        Eyewitness testimony has long been seen as an es-          detection of contradictions often involves recogniz-
+                                        sential component of judicial and investigative pro-       ing antonyms (e.g., ‘full’ vs. ‘empty’), the pres-
+                                        cesses, providing human perspectives that can re-          ence of negation (e.g., ‘is’ vs. ‘is not’), or discrep-
+                                        veal the truth about an occurrence. However, when          ancies in numerical information (e.g., ‘three’ vs.
+                                        many eyewitnesses submit statements, differences          ‘five’) (Harabagiu et al., 2006; Kharrat et al., 2022).
+                                        or contradictions, known as inter-eyewitness incon-        However, these algorithms fail to detect subtle and
+                                        gruence, may arise. Moreover, inter-eyewitness             implicit errors that are frequent in eyewitness tes-
+timonies. Moreover, most existing datasets and          proach 1 – focusing on who, what, when, where,
+algorithms classify entire pair of sentence as either   and why – has been a cornerstone of investigative
+contraditing or not, but they do not identify the       techniques (Mott, 1942). Building on this founda-
+exact spans or segments of text where the contra-       tion, we introduce an expanded 6Ws framework,
+diction occurs. The absence of adequate reasoning       emphasizing on who (identity), what (action), what
+for these incongruences is a critical challenge that    (object), when (timeline), where (location), and
+needs to be fully addressed. This shortcoming is        why (reason). By analyzing agreements, contra-
+primarily due to the lack of ground truth data that     dictions, and omissions within these six areas, we
+pinpoints the specific spans where contradictions       hypothesize that this method will reveal subtle yet
+exist. Without this level of detail, it is difficult    significant differences that may not be apparent
+to identify the nature of the contradiction and ef-     when using traditional approaches.
+fectively address it, especially in the context of         For the reasoning task, we identify the exact
+analyzing multiple witness statements.                  spans where they occur in a pair of testimonies and
+Motivation: Consistent testimonies from var-            identify their incongruence alignment. We adopt
+ious eyewitnesses imply dependability and varia-        a multi-hop strategy to extract subtle intricacies
+tions may indicate dishonesty or attempts to mis-       of incongruency in three steps, i.e., identify fine-
+lead investigators. Our attempt to explore the task     grained key details, infer incongruent reasons, and
+of detecting incongruence and providing appropri-       extract conflicting spans. Our evaluation on MIND
+ate reasoning in terms of textual for contradictions    demonstrate significant improvements in F1-scores
+within testimonies is motivated by the critical im-     against various MLMs and LLMs for both tasks.
+portance in exposing potential dissimulation and
+mendacity. By pinpointing the exact segments            1.1       Contributions:
+where contradictions occur, span extraction pro-        We summarize our contributions as:
+vides irrefutable evidence and reason of these in-
+consistencies. This method transforms abstract in-          • We introduce a novel task of incongruence de-
+congruence into concrete, verifiable data, allowing           tection and reasoning task aimed at extracting
+for a more precise and informed evaluation of testi-          contradicting statements between two testi-
+monies. Table 1 exemplifies how two testimonies,              monies.
+T 1 and T 2, offer differing accounts of the same           • We develop MIND – a comprehensive dataset
+event. The discrepancies, I1 and I2, reveal varia-            to train and evaluate the incongruence detec-
+tions in the sequence and outcomes of events, such            tion and reasoning tasks.
+as differing accounts of killing inside or outside
+                                                            • We propose INTEND2 , a novel instruction-
+the house and whether a man is killed by a knife
+                                                              tuned framework supplemented with the 6W s
+or a fall. Pinpointing these nuanced discrepancies
+                                                              and multi-hop strategies for the detection and
+provide a clearer understanding of the conflicting
+                                                              reasoning tasks, respectively.
+narratives.
+   To this end, we develop MIND, a multi-               2       Related Work
+eyewitness deception detection dataset. It contains
+389 eyewitness testimonial statements related to        Existing Datasets: One of the key areas where
+149 events, each event observed by one, two, or         detecting incongruence is crucial is during interro-
+three eyewitnesses, and 2, 979 pairs of testimonies     gations, where individuals may attempt to deceive
+with linked context-answer pairs, where each con-       by presenting statements that contradict established
+text is a predefined question about a subevent and      evidence, facts, or the testimonies of other wit-
+the answers are the eyewitnesses’ statements re-        nesses. Deception research primarly uses two types
+lated to that context. Further to enhance the re-       of dataset. Real-life and Mock. The Real Life Trial
+liability and accuracy of eyewitness testimonies,       dataset (Pérez-Rosas et al., 2015) includes mislead-
+we propose an instruction-tuned incongruity de-         ing and honest footage extracted from courtroom
+tection framework, INTEND. Unlike conventional          footage while Mock datasets , generated under con-
+contradiction detection systems designed for short,     trolled conditions, include the work by (Fernan-
+factual texts, INTEND focuses on identifying dis-       des and Ullah, 2021) with 32 hours of deceptive
+crepancies within complex narratives that address           1
+                                                                https://en.wikipedia.org/wiki/Five_Ws.
+                                                            2
+similar or related topics. Traditionally, the 5W ap-            Supplementary accompanies the code.
+speech. The Bag-of-Lies dataset by(Gupta et al.,         Ullah, 2021; Gupta et al., 2019) do not support
+2019), contains visual, audio, EEG, and eye gaze         the proposed task of incongruence detection for
+data collected in real-life situations utilizing stan-   eyewitness testimonies. Moreover, these datasets
+dard mobile devices and sensors.                         frequently disregard several perspectives on a par-
+Contradiction Detection: A large portion of con-         ticular matter, resulting in potential prejudices and
+tradiction detection research falls under the scope      an inadequate comprehension of deceitful conduct.
+of Natural Language Inference where the objec-           To this end, we develop MIND in two stages. At
+tive is to determine whether a hypothesis is entail-     first, we adopted wizard-of-oz setup to collect testi-
+ing, contradicting or undetermined given a premise       monies in a controlled interrogation environment
+(Marneffe et al., 2008). Early efforts focussed          specifically designed to replicate real-life situations.
+on sentence-level entailment, such as the work of        Subsequently, we employ annotators to tag neces-
+(Khot et al., 2018) (Schuster et al., 2022) extended     sary labels.
+NLI to longer documents with SeNtLI, through it
+retained sentence-level decomposition, which re-         3.1   Data Collection
+stricted context preservation. However, no existing      In this section, we lay out detailed process of the
+work effectively detects contradictions in personal      data collection phase.
+narratives involving differing perspective.
+                                                            • Event Selection: Initially, we meticulously
+Large Language Models: LLMs have recently
+                                                              selected high-quality videos focusing majorly
+gained popularity in various natural language pro-
+                                                              on crime-related topics such as, robbery, theft,
+cessing tasks (Katar et al., 2022). Open-source
+                                                              murder, etc. We follow these guidelines to en-
+models like Llama (Dubey et al., 2024) and Mis-
+                                                              sure a comprehensive representation of crimi-
+tral (Jiang et al., 2023) excel in handling com-
+                                                              nal contexts:
+plex tasks through natural language instructions.
+Instruction tuning, which fine-tunes LLMs using                  – Realism: We compile films that primar-
+datasets paired with specific instructions, has also               ily depict criminal incidents or situations.
+become widespread (Jiao et al., 2023a; Wang et                     A few non-crime scenarios have been in-
+al., 2023b; Zhang et al., 2023; Cheng et al., 2023),               cluded as well, but they are kept to a
+enabling the models to make task-specific predic-                  minimum to maintain focus.
+tions.                                                           – Diversity: The dataset encompasses a di-
+   Additionally, recent works have started to lever-               verse array of criminal scenarios, specif-
+age the common sense understanding of these mod-                   ically designed to challenge witnesses
+els(Paranjape et al., 2021). Research by (Fei et al.,              and elicit scenario-specific deception, en-
+2023; Jiang et al., 2022) has demonstrated the value               abling the analysis of how individuals
+of multi-hop reasoning in enhancing model per-                     fabricate in various contexts.
+formance, especially in tasks that demand deep
+contextual understanding. The reasoning ability is          • Preparing witness: Next, we show these
+essential for semantic understanding task like con-           videos to human actors (aka. witness) about a
+tradiction detection, where the model must grasp              particular situation. This step mimics the real-
+subtle nuances and approach the problem by mim-               life experience of a person who witnessed the
+icking human-like, step-by-step thinking. To the              event. We allowed a cooling-off period (15
+best of our knowledge no existing work detects con-           mins to a few days) to witness before the in-
+tradictions in personal narratives involving multiple         terrogation.
+events or differing perspectives from various indi-         • Controlled Interrogation: During interro-
+viduals, and all current approaches follow a binary           gation, witnesses are asked to recollect their
+method. In contrast, INTEND distinguishes itself              observations of the event and record their testi-
+by operating at both the binary and span levels,              monies as response to the interrogator’s ques-
+addressing the gap in analyzing complex, multi-               tion. Interrogator’s questions encompass both
+perspective datasets.                                         direct inquiries on the witnessed events and
+                                                              subsequent assessments to gauge the coher-
+3   Dataset
+                                                              ence and precision of the answers. Meanwhile,
+As discussed earlier, existing datasets on deception          some of the witnesses are instructed to occa-
+detection (Pérez-Rosas et al., 2015; Fernandes and            sionally deceit at their own discretion – the
+                         Metric                              Value
+                         Number of Events                    149                                                     Instruction = Compare and assess the statements of Witness A and
+                         Avg. length of event videos         12 minutes                                              Witness B regarding [specific aspect, e.g., identification, action, ob-
+   Events
+
+
+                         Event topics                        17 [fraud, kidnap, robbery, non-crime, self-harm,       ject, timeline, location, motive]. Identify agreements, contradictions,
+                                                             phishing, murder, gangsterism, drug trafficking,
+                                                             homicide, accident, racketeering, fight, bribery,
+                                                                                                                     or missing information between their accounts.
+                                                             forgery, bullying, and sexual assault]                  Fill in the mask accordingly:
+ Incongruity Testimony
+
+
+
+
+                         Number of Testimonies               389
+                         Total Q&A Pair Count                6,000                                                        – Witness A’s identification of the person [mask] Witness
+                         Interrogation Duration              9 minutes 30 seconds (average)                                 B’s identification.
+                         Number of unique Contexts           1317                                                         – Witness A’s described action [mask] Witness B’s descrip-
+                         Number of testimony pairs           2979                                                           tion.
+                         Number of Incongruent pairs         1850
+                         Number of Non-incongruent pairs     1129
+                                                                                                                          – Witness A’s described object [mask] Witness B’s de-
+                         Avg. number of Incongruent tokens   10.34                                                          scribed object.
+                                                                                                                          – Witness A’s reported timeline [mask] Witness B’s reported
+                                                                                                                            timeline.
+                                         Table 2: Statistics of MIND.                                                     – Witness A’s reported location [mask] Witness B’s reported
+                                                                                                                            location.
+                                                                                                                          – Witness A’s reported reason [mask] Witness B’s reported
+                                                                                                                            reason.
+                           interrogator is aware of what event has hap-
+                           pened (e.g., murder) but they are unaware of                                              [mask] options are:
+
+                           the details of the events, such as, suspect, time-                                                agrees with: Use when both testimonies provide consistent
+                                                                                                                             or additional details that align with each other.
+                           line, equipment used for the crime, etc. The
+                                                                                                                             contradict: Use when testimonies directly conflict with each
+                           various manifestations of deceit encompass.                                                       other.
+                                                                                                                             is absent from: Use when one testimony does not provide
+                                                                                                                             information on a detail covered by the other.
+                                  – Concealment: Intentional omission or
+                                    downplaying of details about the perpe-
+                                    trator, activities, or setting by a witness.                                 Figure 1: An example of prompt with 6W s instruction
+                                                                                                                 for incongruence detection.
+                                  – Fabrication: Deliberate creation of false
+                                    information.
+                                                                                                                 T 1 and T 2. Finally, annotators3 carefully anno-
+                                  – Distortion: Intentional alteration of de-
+                                                                                                                 tate the inconsistent sections with contradicting
+                                    tails or characteristics of an observed
+                                                                                                                 information. This procedure entailed pinpointing
+                                    event by a witness.
+                                                                                                                 textual spans reflecting the location of inconsisten-
+                                                                                                                 cies, providing a higher degree of information. To
+                         • Transcription: Following the interview, we
+                                                                                                                 maintain uniformity and precision, we train anno-
+                           transcribe the testimonies into specified tex-
+                                                                                                                 tators with an annotation guidelines and mandated
+                           tual format.
+                                                                                                                 them to adhere to them while annotating. We con-
+                                                                                                                 duct multiple rounds of training sessions to ensure
+                         • Statistics: Table 2 reports statistics of MIND.                                       that annotators are adequately comfortable with
+                           We collect 149 videos across 17 different                                             the guidelines. Refer to Appendix A for detailed
+                           events. The average duration of collected                                             annotation guidelines.
+                           videos is approximately 12 minutes with a
+                           minimum and maximum duration of ∼ 4                                                   Statistics: Our dataset comprises 1,317 distinct
+                           and ∼ 20 minutes, respectively. In total, we                                          contexts, encompassing a total of 2,979 testimony
+                           recorded 380 testimonies with an average du-                                          pairs. Within these pairs, 1,850 are identified as in-
+                           ration of 9.5 minutes per testimony. In each                                          congruent, while the remaining 1,129 are classified
+                           testimony, there are ∼ 15 rounds of interroga-                                        as non-incongruent. The average number of tokens
+                           tor’s questions and witness’s response on av-                                         in incongruent pairs is 10.34, reflecting the typical
+                           erage.                                                                                span of identified incongruences within the testi-
+                                                                                                                 monies. We summarize dataset statistics in Table
+                                                                                                                 2.
+3.2                         Incongruence Annotations
+Following the data collection phase, we move onto                                                                4    Methodology
+preparing the dataset for incongruence identifica-                                                               In this section, we formulate our problem def-
+tion in witness testimonies. For each event, we                                                                  initions and describe our proposed approach,
+carefully drafted contextual questions resonating                                                                INTEND.
+subtopics of the event. Subsequently, for each con-                                                                 3
+                                                                                                                      We employ 4 annotators, 2 male and 2 female, who vol-
+text, we identified portion of the testimonies rel-                                                              unteered for the task. They belong to the age group of 25-30
+evant to the context from a pair of testimonies,                                                                 years and are linguistics experts.
+4.1   Problem Formulation                                     the model to compare each component of the testi-
+Given a triplet of context C and a pair of testi-             monies independently, allowing for more precise
+monies, T 1 and T 2, we formulate following two               detection of contradictions or agreements between
+tasks as follows:                                             the witnesses’ claims. An instance of a prompt
+                                                              with 6W s statements is shown in Figure 1.
+   • Incongruence Detection: In this task, we                 Incongruent Reasoning and Alignment: Tes-
+     identify the implied incongruence between T 1            timonies frequently contain intricate details and
+     and T 2 considering the context C as a binary            subtle discrepancies that may not be well repre-
+     task, i.e., True or False.                               sented in a small training set commonly utilized for
+                                                              few-shot learning. On the other hand, fine-tuning
+   • Incongruence Reasoning & Alignment: For
+                                                              necessitates a large amount of labeled data, which
+     each incongruent testimony pair, we generate
+                                                              can be expensive and time-consuming to obtain,
+     reasoning for the incongruence by identify-
+                                                              especially given the variety and nuanced inconsis-
+     ing contradiction in both testimonies and ex-
+                                                              tencies found in testimony.
+     tract spans of text [p1 , p2 , · · · , pn ] ∈ T1 and
+                                                                 To overcome these issues, we created a multi-
+     [q1 , q2 , · · · , qk ] ∈ T2 that reveal contradictory
+                                                              hop reasoning framework based on the work of
+     information.
+                                                              Fei et al. (2023); Wei et al. (2023). This framework
+4.2   Proposed Methodology: INTEND                            utilizes the ability of common sense understand-
+                                                              ing and improves the extraction of contradicting
+In this section, we lay out the details of INTEND.            spans by combining information from numerous
+Our method combines instruction tuning along with             segments of text and repeatedly linking and reason-
+the novel 6W s approach and a multi-hop reason-               ing across them. This enables the model to gain
+ing framework for the identification and reasoning            a thorough understanding of the context around
+tasks, respectively.                                          contradictions, resulting in more accurate detection
+Incongruence Detection: The 6W prompt, in-                    and extraction of incongruent spans. Additionally,
+spired by Mott (1942), is a structured strategy for           we experimented with varying the number of rea-
+comparing two testimonies by evaluating certain               soning hops to assess their impact on performance.
+features known as the “6 W-type questions". In                Detailed results provided in Appendix E.
+particular, it strives to reveal the following details:          We adopt three-hop strategy with different
+Identity: who was the subject?; Action: what ac-              prompts to gradually improve INTEND’s reasoning
+tion did they do?; Object: what object was used?;             capabilities. This organized approach addresses the
+Location: where it was done?; Time: when did it               intricacies of the problem by gradually refining the
+happen?; and Reason: why they did it?.                        model’s understanding.
+   This method seeks to find consistency, discrep-
+                                                                 • Identifying Fine-grained Key Details: The
+ancies, or absences in the details offered by wit-
+                                                                   first prompt focuses on extracting fine-grained
+nesses. In our proposed method, we leverages the
+                                                                   critical facts from the two accounts that relate
+nuances of these 6W parameters in prompt. By
+                                                                   to the supplied inquiry. This stage ensures that
+incorporating these factors, we hypothesize that
+                                                                   the model correctly understands the precise
+the prompt construction would direct the model’s
+                                                                   information presented in each testimony, es-
+attention to specific areas of the testimony, allow-
+                                                                   tablishing the groundwork for later reasoning.
+ing for a more detailed comparison. For each W
+in 6W s, we prompt the model if “witness A’s de-                 • Incongruence Reasoning: The second task re-
+tails [mask] witness B’s details, where [mask]                     quires using common sense and logical rea-
+is defined as one of the three labels: ‘agrees’, ‘con-             soning to uncover probable discrepancies be-
+tradict’, or ‘absent’. The label agrees is expected                tween the accounts. By examining the context
+when both testimonies provide consistent or addi-                  and content of the testimony, the model can
+tional details that complement each other, whereas,                uncover small inconsistencies that may not be
+the label contradict is used when testimonies di-                  immediately obvious.
+rectly contradict each other. In cases where one
+testimony lacks information on a topic covered by                • Extracting Conflicting Spans: The third task
+the other is labelled as absent. These labels instruct             focuses on extracting specific text spans that
+                                                            Hop 1 – Identifying Fine-grained Key Details
+ Prompt:     Given the question and answers provided by two testimonies, analyze and summarize the key points described in each response relative to the question.
+             Question: Describe the man to whom the bag was handed over to.
+             Witness A: Yeah, he’s wearing a shirt, and he’s a fat guy. He’s a long-haired man standing in the field, and it’s a dark night. He was waiting there patiently
+             smoking a cigarette near a trash can.
+             Witness B: So the man was middle aged and he has some beard, and he was wearing a green jacket. And he was standing there smoking. And yeah, that’s
+             what I remember. So it was a random spot near a trash can. And as he was waiting there, he was quite frustrated. And he was waiting for quite some long time
+             as he said that it’s been hours waiting. And then he was so frustrated that he started throwing rocks, and he was kicking his car’s tire. And then for whom he
+             was waiting here, arrived. Date was never mentioned. But the time was it was a late night? Probably midnight? Yeah, that’s what I remember.
+ Response:   Physical Description: Account A describes the man as fat, long-haired, and wearing a shirt. Account B describes him as middle-aged with a beard, wearing a
+             green jacket.
+             Location: Both accounts place the man near a trash can, but Account A specifies it’s in a field.
+             Behavior: Account A mentions the man was patiently smoking. Account B describes him as initially frustrated, throwing rocks and kicking his car’s tire.
+
+                                                               Hop 2 – Inferring Incongruence Reason
+ Prompt:     Using the summary of the key points described in each response relative to the question, use common sense and determine if there is a direct conflict between
+             any details in Accounts A and B. If there is no conflict, return “No conflict detected". If there is a conflict, explain why the details are inconsistent.
+             Physical Description: Account A describes the man as fat, long-haired, and wearing a shirt. Account B describes · · · .
+             Location: Both accounts place the man near a trash can, but Account A specifies it’s in a field.
+             Behavior: Account A mentions the man was patiently smoking. Account B describes him as initially frustrated · · · .
+ Response:   Clothing Description: Account A describes the man as wearing a shirt. Account B mentions the man wearing a green jacket. Potential Conflict: This detail
+             is conflicting because a person cannot simultaneously wear just a shirt and a green jacket. It suggests inconsistency regarding what the man was wearing at
+             the time of the incident.
+             Behavior: Account A portrays the man as patiently smoking. Account B describes the man as initially frustrated, throwing rocks and kicking his car’s tire.
+             Potential Conflict: This is a direct conflict because Account A portrays the man as calm and patient, engaging in a mundane activity (smoking), while
+             Account B portrays him as visibly frustrated and engaging in more intense actions (throwing rocks, kicking car tire). These behaviors are contradictory in
+             terms of the emotional state and actions attributed to the man during the same situation.
+             Time Frame: Account B specifies it was late at night, possibly around midnight. Account A does not mention a specific time frame, only stating it was a dark
+             night. Potential Conflict: While not a direct contradiction, the lack of a specific time frame in Account A could conflict with the specificity of Account B
+             regarding the time of the incident.
+
+                                                                Hop 3 – Extracting Conflicting Spans
+ Prompt:     Given an explanation, a question and answers provided by two testimonies you are tasked with extracting and analyzing incongruent segments of text between
+             Witness A and Witness B using the explanation.
+             Question: Describe the man to whom the bag was handed over to.
+             Witness A: Yeah, he’s wearing a shirt, and he’s a fat guy · · · .
+             Witness B: So the man was middle aged and he has some beard · · · .
+             Explanation: %(from hop 2)%
+                Clothing Description: Account A describes· · · . Potential Conflict: This detail is conflicting because · · · .
+                Behavior: Account A portrays the man as · · · . Potential Conflict: This is a direct conflict because · · ·
+                Time Frame: Account B specifies it was · · · . Potential Conflict: While not a direct contradiction, the lack of a · · · .
+ Response:   Contradiction 1: ["he’s wearing a shirt" from Witness A] contradicts ["he was wearing a green jacket" from Witness B]
+             Contradiction 2: ["He was waiting there patiently smoking a cigarette near a trash can" from Witness A] contradicts ["he was so frustrated that he started
+             throwing rocks, and he was kicking his car’s tire" from Witness B]
+
+
+                            Table 3: A three-hop approach for incongrunce reasoning and alignment.
+
+
+      have contradictions using the rationale from                                      ings.
+      the previous stage. This stage entails identify-
+      ing the specific segments that contradict each                                    5.1      Baselines
+      other, guided by the previous conclusions, and                                   We adopt three classes of baseline methods for
+      guaranteeing precision in contradiction identi-                                  comparison:
+      fication.
+                                                                                        5.1.1       a) Pre-trained MLM with finetuning:
+   This incremental reasoning approach mimics                                          We fine-tune three transformer models – Long-
+human-like behaviour, which progresses from sim-                                       former (Beltagy et al., 2020), Big-Bird (Zaheer
+pler to more complicated problems, simplifies span                                     et al., 2020), and Big-Bird-MNLI fine-tuned on the
+extraction while effectively tackling the challenges                                   MNLI dataset. We select these baseline for their ca-
+of direct incongruence prediction. By exploiting                                       pacity to handle larger context of up to 4K tokens
+INTEND’s multi-hop capacity to integrate and rea-                                      as the max combined input size is ∼ 600 tokens –
+son through various layers of information, we ob-                                      surpassing the 512 token limit of standard models
+tain inconsistent spans more precisely and reliably.                                   like BERT, RoBERTa, etc.
+Table 3 depicts a three-hop strategy to identify the
+key-details, infer the reasoning, and extract the                                       5.1.2       b) Pre-trained MLM with prompt
+incongruent span.                                                                                   tuning:
+                                                                                        Inspired by the works of (Liu et al., 2021; Schick
+5   Experiments, Results, and Analysis
+                                                                                        and Schütze, 2021), we develop and fine-tune
+This section presents the experimental setup, the                                       MLM models using two distinct prompt templates
+results obtained, and a detailed analysis of our find-                                  using [input] defined as a question-answer
+                                                                                                 LLM – Question prompts   INTEND – 6W s prompts
+              Fine-tuned MLM   MLM – Regular prompts    MLM – Question prompts    Model          Pre Rec         F1       Pre Rec        F1
+ Model        Pre Rec F1       Pre Rec        F1        Pre Rec         F1        Llama-3 [8B]   0.66 0.68      0.67      0.62 0.89     0.73
+ Longformer   0.59 0.59 0.59   0.63 0.63     0.62       0.66 0.63      0.63       Gemma [9B]     0.62 0.69      0.65      0.64 0.76     0.70
+ Big-Bird     0.63 0.62 0.62   0.64 0.64     0.64       0.65 0.65      0.64       Mistral [7B]   0.63 0.83      0.71      0.65 0.87     0.75
+ Bird-MNLI    0.64 0.63 0.63   0.64 0.62     0.63       0.65 0.63      0.63       Qwen [7B]      0.61 0.75      0.67      0.64 0.74     0.69
+
+                    (a) Masked Language Models.                                     (b) Instruction-tuned Large Language Models.
+      Table 4: Performance evaluation of incongruence detection on MIND using different tuning approaches.
+
+                                                                    Span Identification                   Incongruence Alignment
+         Setup                   Model                     Testimony T 1          Testimony T 2               between T 1 & T 2
+                                                        Pre     Rec     F1     Pre      Rec    F1          Pre    Rec       F1
+                                 LLAMA-3 [8B]          0.434 0.536 0.431 0.456 0.519 0.436                0.456 0.577      0.450
+                                 QWEN-2 [7B]           0.513 0.482 0.447 0.527 0.455 0.441                0.536 0.508      0.466
+         Few-shot
+                                 MISTRAL [7B]          0.421 0.461 0.404 0.428 0.453 0.404                0.467 0.509      0.436
+                                 GEMMA [9B]            0.405 0.569 0.425 0.433 0.550 0.439                0.425 0.614      0.451
+                                 LLAMA-3 [8B]          0.496 0.583 0.490 0.515 0.579 0.498                0.519 0.621      0.512
+                                 QWEN-2 [7B]           0.505 0.381 0.395 0.518 0.369 0.390                0.557 0.423      0.431
+         INTEND – Multi-hop
+                                 MISTRAL [7B]          0.466 0.503 0.453 0.479 0.488 0.454                0.525 0.530      0.482
+                                 GEMMA [9B]            0.513 0.564 0.490 0.509 0.573 0.489                0.523 0.611      0.507
+Table 5: Performance evaluation of Incongruence span identification on MIND using different tuning approaches.
+
+
+triplet, Question Prompt: “[input] Is there a                            Implementation details are furnished in the Ap-
+direct contradiction between the statements made                         pendix B.
+by Witness A and Witness B? [mask]." and Reg-                            5.3     Results
+ular Prompt: “[input] A? [mask] B."
+                                                                         We report precision, recall, and F1-scores for in-
+5.1.3    c) Pre-trained LLM with instruction                             congruence detection in Table 4. In Table 4a, we
+         tuning:                                                         list comparative results in a fine-tuned and two
+                                                                         prompt-tuned settings for three MLM models, i.e.,
+We utilized four large language models (LLMs) for                        Longformer, Big-Bird, and Bird-MNLI. Though
+our experiments: LLama-3 (Dubey et al., 2024),                           we observe minimal variations across different tun-
+Mistral (Jiang et al., 2023), Gemma (Team et al.,                        ing strategies, Big-Bird reports the best F1-score of
+2024), and Qwen (Bai et al., 2023). We instruction-                      0.64 in the prompt-tuned settings. In comparison,
+tuned each one using the question prompt described                       Longformer yields the most significant improve-
+above as the instructions.                                               ment when moving from fine-tuning (F1-score of
+                                                                         0.59) to question-prompt-tuning (F1-score of 0.63),
+5.2     Experimental Settings                                            highlighting its potential for improved performance
+We perform experiments on MIND and use 65:35                             with more tailored prompts. Moreover, question-
+split to create train (1938), and test (1049) sets.                      prompt-tuned models score relatively better than
+For 6W instruction tuning, we annotate 151 sam-                          the other two settings for all models.
+ples with 6W template where the [mask] in the                               Similarly, we report the results for instruction-
+template(refer to Figure 1) is replaced with cor-                        tuned LLMs including our proposed INTEND
+rect label(agrees, contradicts, absent) and use them                     model in Table 4b. With question-prompts, Mistral
+as training set. We employ classical evaluation                          [7B] reports the best F1-score of 0.71. In compar-
+metrics, such as, precision, recall, and F1-score                        ison, other LLMs, such as, Llama-3 [8B], Qwen
+for both tasks. Additionally, we report coverage                         [7B], and Gemma [9B], report inferior F1-scores
+for the span extraction task, which computes the                         of 0.67, 0.67, and 0.65, respectively. Overall, per-
+overlaps between the predicted span considering                          formances of LLMs with question prompts are bet-
+the given testimony. This is crucial as INTEND                           ter than the question-prompt-tuned MLM models.
+employs LLMs to generate the spans instead of                            Finally, we report the performance of INTEND
+extracting it. Thus, we calculate the ratio of tokens                    with 6W s prompts. It is evident from Table 4
+in the predicted span belonging to the testimony or                      that INTEND demonstrates the best performance of
+otherwise. Hence, we define coverage as:                                 0.75 F1-score with Mistal [7B] as the foundational
+                                                                         model – a clear improvement of +5.63% in F1-
+                    |Predicted Span ∩ Testimony|                         score against Mistal [7B] with question-prompts.
+      Coverage =                                                         Furthermore, we observe that INTEND yields im-
+                           |Predicted Span|
+ Model       Hop                      Incongruent Span in T 1                                                     Incongruent Span in T 2                                    Remarks
+ Context: How did Conner Help Shaun?
+ Gold             Conner gave a gave him the money and like other facilities. so conner provided shaun with the contact of a man named                                       Actual Incongruent pair
+                  and and told him to go for underground for like three months Broadridge. He said that Broadridge will be able to help you
+                  that was the help.                                           deal with the italian gang.
+              1     Overall, while the two accounts differ in the specifics of how Conner helped Shaun, they both suggest that Conner played a role in supporting Shaun in   The models failed to accurately capture the
+                    some way, whether it was providing financial assistance, logistical support, or connecting him with someone who could help him with his problems.        specific differences in how Conner assisted Shaun
+ INTEND       2     The key difference between the two accounts is the nature of the assistance provided by Conner. However, both accounts suggest that Conner helped        in 2nd hop, mistakenly treating both events as the
+                    Shaun in some way, and there is no direct conflict between the details provided.                                                                         same rather than recognizing them as
+              3     No contradiction                                                                                                                                         contradictory.
+ Baseline           Conner gave a gave him the money and like other facilities       Conner provided shaun with the contact of a man named
+                                                                                                                                                                             Model predicted contradiction, But with incorrect
+                    and and told him to go for underground for like three months     Broadridge.
+                                                                                                                                                                             boundaries
+                    that was the help.
+
+Table 6: Error Analysis. Gold spans are highlighted in blue. Red text denotes incorrect spans by our model INTEND
+and baseline (Llama-3 Few-Shot), while the green text highlights the correct spans for incongruent testimony pairs.
+
+                   Clarity         Logical Exclusivity     Context Relevance            Coverage
+ Model
+            Good    Fair Poor      Good Fair Poor          Good Fair Poor           Good Fair Poor                 (due to brevity, we present other error cases in
+ FS         33.4    28.7   37.8    26.4     35.0   38.5     36.6    39.3    24.0    30.4     39.7   29.7
+                                                                                                                   Appendix D) from the MIND dataset along with its
+ MH         52.8    27.8   19.2    45.9     35.8   18.1     57.2    35.5     7.2    57.5     34.4    7.9
+                                                                                                                   predicted and reference incongruent spans. We also
+Table 7: Human evaluation on Llama-3 in few-shot                                                                   incorporate the best-performing baseline, Llama-
+(FS) and INTEND’s multi-hop (MH) setups. Numbers                                                                   3(Few-Shot), for a fair comparison.
+indicate the percentage of times evaluators preferred the
+respective model’s output across the defined categories
+                                                                                                                   5.5         Human Evaluation
+proved performance for each LLM in the range                                                                       To conduct human evaluation, we randomly sam-
+of [3 − 8%] against the question-prompt strategy.                                                                  ple the outputs of 15 test set examples for both the
+This indicates the significance of constructing our                                                                baseline and multi-hop Llama-3 models. Thirty
+instructions with 6W s prompts.                                                                                    human evaluators rate the quality of the generated
+   Table 5 shows comparative results on the incon-                                                                 spans across four categories: clarity, mutual exclu-
+gruence reasoing and alignment task. As men-                                                                       sivity, context relevance, and coverage, considering
+tioned earlier, we project the incongruence rea-                                                                   identified incongruencies. Each category has three
+soning task as the span identification task through                                                                rating levels: poor, fair, and good. Evaluators also
+a generative framework. In the few-shot setup,                                                                     assess whether all relevant contradictions are cap-
+QWEN-2 [7B] exhibits the best performance with                                                                     tured and whether unnecessary contradictions are
+an F1-score of 0.447 in T1 and 0.441 in T2 for                                                                     included, choosing between two options: yes or
+the span identification task. It also yields the best                                                              no. This ensures the models’ completeness and
+F1-score of 0.466 for the alignment task. In con-                                                                  precision. For detailed evaluation criteria, refer to
+trast, the multi-hop approach significantly outper-                                                                Appendix C. Table 7 shows the percentage of times
+forms the few-shot baselines by a margin of > 9%                                                                   evaluators preferred each model’s outputs across
+in F1-score for both span identification and align-                                                                the defined categories.
+ment task. Llama-3 demonstrates an F1-score of
+0.49(+9.63%) on T1 and 0.49(+12.92%) on T2                                                                         6        Conclusion
+for the span identification task. In the alignment
+task as well, it records an F1-score of 0.51, which                                                                In this paper, we introduce a novel task of multi-
++9.87%) improvement against the best baseline.                                                                     eyewitness incongruence detection, focusing on
+Gemma, as the second-best model, also reports                                                                      identifying and extracting spans responsible for
+notable improvements. It achieves an F1-score of                                                                   inconsistencies in two witness statements. To sup-
+0.49(+9.63%) on T1, 0.489(+10.8%) on T2, F1-                                                                       port this, we develop MIND, a dataset pairing con-
+score of 0.507(+8.79%) in the alignement task.                                                                     texts with testimony responses and annotated in-
+We also observe that the coverage improves for                                                                     congruent spans. We also propose INTEND, an
+most of models in the multi-hop setup. It signifies                                                                instruction-tuned framework based on 6Ws for de-
+that the generated spans increasingly aligned with                                                                 tecting incongruence and a multi-hop reasoning ap-
+the relevant testimonies. Additionally, we experi-                                                                 proach for span extraction. Our evaluation shows
+ment with GPT-4o mini. See Appendix F.                                                                             INTEND outperforms baselines across various met-
+                                                                                                                   rics, with human evaluations validating the quality
+5.4         Error Analysis                                                                                         of generated spans. We hope our contributions
+We investigate model’s outcome for specific errors.                                                                inspire further research in eyewitness testimony
+Table 6 displays two randomly selected sample                                                                      analysis and explainability.
+7   Limitations                                         Hao Fei, Bobo Li, Qian Liu, Lidong Bing, Fei Li, and
+                                                          Tat-Seng Chua. 2023. Reasoning implicit sentiment
+This study has two key limitations. First, the anno-      with chain-of-thought prompting. In Proceedings
+tations used in our work relied on expert human an-       of the 61st Annual Meeting of the Association for
+notators, ensuring precision in identifying nuanced       Computational Linguistics (Volume 2: Short Papers),
+                                                          pages 1171–1182.
+incongruences. However, this reliance on manual
+processes highlights the need for semi-automated        Sinead V. Fernandes and Muhammad S. Ullah. 2021.
+methods to enhance scalability without compromis-         Development of spectral speech features for decep-
+ing accuracy. Second, the framework was evaluated         tion detection using neural networks. In 2021 IEEE
+                                                          12th Annual Information Technology, Electronics
+primarily in the domain of crime-related narratives.      and Mobile Communication Conference (IEMCON),
+While this ensured depth and relevance within the         pages 0198–0203.
+chosen context, extending the framework to other
+domains, such as medical or historical testimonies,     Rachel Leigh Greenspan, Alex Lyman, and Paul Heaton.
+                                                          2024. Assessing verbal eyewitness confidence state-
+would broaden its generalizability.                       ments using natural language processing. Psycholog-
+                                                          ical Science, 35(3):277–287. PMID: 38376954.
+8   Ethical Considerations
+                                                        Viresh Gupta, Mohit Agarwal, Manik Arora, Tanmoy
+This study adhered to strict ethical guidelines dur-      Chakraborty, Richa Singh, and Mayank Vatsa. 2019.
+ing data collection and analysis to ensure fairness,      Bag-of-lies: A multimodal dataset for deception de-
+transparency, and respect for privacy. The testi-         tection. In 2019 IEEE/CVF Conference on Computer
+monies used in the MIND dataset were collected            Vision and Pattern Recognition Workshops (CVPRW),
+                                                          pages 83–90.
+under controlled conditions with informed consent
+from all participants. However, applying the pro-       Sanda Harabagiu, Andrew Hickl, and Finley Lacatusu.
+posed framework to real-world scenarios raises eth-       2006. Negation, contrast and contradiction in text
+ical concerns, such as the potential misuse of auto-      processing. In Proceedings of the 21st National
+                                                          Conference on Artificial Intelligence - Volume 1,
+mated incongruence detection systems in legal or          AAAI’06, page 755–762. AAAI Press.
+investigative contexts without proper oversight. It
+is crucial to emphasize that this framework is in-      Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan
+tended as an aid to human decision-making rather          Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and
+                                                          Weizhu Chen. 2021. Lora: Low-rank adaptation of
+than a replacement. Future implementations must           large language models. Preprint, arXiv:2106.09685.
+prioritize transparency, accountability, and ethical
+usage to mitigate biases and prevent unjust out-        Albert Q Jiang, Alexandre Sablayrolles, Arthur Men-
+comes.                                                    sch, Chris Bamford, Devendra Singh Chaplot, Diego
+                                                          de las Casas, Florian Bressand, Gianna Lengyel, Guil-
+                                                          laume Lample, Lucile Saulnier, et al. 2023. Mistral
+                                                          7b. arXiv preprint arXiv:2310.06825.
+References
+Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang,   Zhengbao Jiang, Jun Araki, Haibo Ding, and Gra-
+   Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei        ham Neubig. 2022. Understanding and improving
+   Huang, et al. 2023. Qwen technical report. arXiv       zero-shot multi-hop reasoning in generative ques-
+   preprint arXiv:2309.16609.                             tion answering. In Proceedings of the 29th Inter-
+                                                          national Conference on Computational Linguistics,
+Iz Beltagy, Matthew E Peters, and Arman Cohan. 2020.      pages 1765–1775, Gyeongju, Republic of Korea. In-
+   Longformer: The long-document transformer. arXiv       ternational Committee on Computational Linguistics.
+   preprint arXiv:2004.05150.
+                                                        Oğuzhan Katar, Dilek Ozkan, GPT, Özal Yildirim, and
+Erika Doggett and Alejandro Cantarero. 2016. Identi-      Rajendra Acharya. 2022. Evaluation of gpt-3 ai lan-
+  fying eyewitness news-worthy events on Twitter. In      guage model in research paper writing.
+  Proceedings of the Fourth International Workshop
+  on Natural Language Processing for Social Media,      Ala Kharrat, Lobna Hlaoua, and Lotfi Romdhane. 2022.
+  pages 7–13, Austin, TX, USA. Association for Com-       Contradiction Detection Approach Based on Seman-
+  putational Linguistics.                                 tic Relations and Evidence of Uncertainty, pages
+                                                          232–245. Springer International Publishing.
+Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey,
+  Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman,       Tushar Khot, Ashish Sabharwal, and Peter Clark. 2018.
+  Akhil Mathur, Alan Schelten, Amy Yang, Angela           Scitail: A textual entailment dataset from science
+  Fan, et al. 2024. The llama 3 herd of models. arXiv     question answering. Proceedings of the AAAI Con-
+  preprint arXiv:2407.21783.                              ference on Artificial Intelligence, 32(1).
+Pengfei Liu, Weizhe Yuan, Jinlan Fu, Zhengbao Jiang,      Manzil Zaheer, Guru Guruganesh, Kumar Avinava
+  Hiroaki Hayashi, and Graham Neubig. 2021. Pre-           Dubey, Joshua Ainslie, Chris Alberti, Santiago On-
+  train, prompt, and predict: A systematic survey of       tanon, Philip Pham, Anirudh Ravula, Qifan Wang,
+  prompting methods in natural language processing.        Li Yang, et al. 2020. Big bird: Transformers for
+  Preprint, arXiv:2107.13586.                              longer sequences. Advances in neural information
+                                                           processing systems, 33:17283–17297.
+Ilya Loshchilov and Frank Hutter. 2019.      De-
+   coupled weight decay regularization. Preprint,         A    Annotation Guidelines
+   arXiv:1711.05101.
+                                                          To maintain uniformity and precision, we train an-
+Marie-Catherine Marneffe, Anna Rafferty, and Christo-     notators with an annotation guidelines and man-
+ pher Manning. 2008. Finding contradictions in text.      dated them to adhere to them while annotating.
+ In Proceedings of ACL-08: HLT, pages 1039–1047.
+                                                          We conduct multiple rounds of training sessions to
+Frank Luther Mott. 1942. Trends in newspaper content.     ensure that annotators are adequately comfortable
+  The Annals of the American Academy of Political and     with the guidelines.
+  Social Science, 219(1):60–65.
+                                                              • Context Definition: Use predetermined ques-
+Bhargavi Paranjape, Julian Michael, Marjan                      tions to define the context for each event. En-
+  Ghazvininejad, Hannaneh Hajishirzi, and Luke                  sure that the context is clearly and accurately
+  Zettlemoyer. 2021. Prompting contrastive explana-
+  tions for commonsense reasoning tasks. In Findings            established for every annotation task.
+  of the Association for Computational Linguistics:
+  ACL-IJCNLP 2021, pages 4179–4192, Online.                   • Utterance Extraction: Extract utterances from
+  Association for Computational Linguistics.                    witness testimonies that directly respond to
+                                                                the established context. Each extracted utter-
+Verónica Pérez-Rosas, Mohamed Abouelenien, Rada                 ance should be relevant and provide informa-
+  Mihalcea, Yao Xiao, CJ Linton, and Mihai Burzo.
+  2015. Verbal and nonverbal clues for real-life decep-         tion related to the specific context.
+  tion detection. In Proceedings of the 2015 conference
+  on empirical methods in natural language processing,        • Collecting Responses: Gather responses from
+  pages 2336–2346.                                              different eyewitnesses for the same predeter-
+                                                                mined question. Ensure that each witness’s
+Timo Schick and Hinrich Schütze. 2021. Exploit-                 response is properly attributed and associated
+  ing cloze questions for few shot text classifica-
+                                                                with the correct context.
+  tion and natural language inference. Preprint,
+  arXiv:2001.07676.
+                                                              • Contradiction Examination: For each pair of
+Tal Schuster, Sihao Chen, Senaka Buthpitiya, Alex               responses from different witnesses, examine
+  Fabrikant, and Donald Metzler. 2022. Stretching               them for contradictions within the same con-
+  sentence-pair NLI models to reason over long doc-             text based on the following criteria:
+  uments and clusters. In Findings of the Association
+  for Computational Linguistics: EMNLP 2022, pages                – Identity Differences: Discrepancies in
+  394–412, Abu Dhabi, United Arab Emirates. Associ-                 who is involved in the event.
+  ation for Computational Linguistics.
+                                                                  – Actions Described: Inconsistencies in
+Sara Solà-Sales, Chiara Alzetta, Carmen Moret-Tatay,                the actions or behaviors described by the
+  and Felice Dell’Orletta. 2023. Analysing deception                witnesses.
+  in witness memory through linguistic styles in spon-            – Object Inconsistencies: Differences in
+  taneous language. Brain sciences, 13(2):317.
+                                                                    the objects or items mentioned.
+Gemma Team, Morgane Riviere, Shreya Pathak,                       – Timing Discrepancies: Variations in the
+  Pier Giuseppe Sessa, Cassidy Hardin, Surya Bhupati-               timing or sequence of events.
+  raju, Léonard Hussenot, Thomas Mesnard, Bobak
+  Shahriari, Alexandre Ramé, et al. 2024. Gemma 2:                – Location Variations: Differences in the
+  Improving open language models at a practical size.               locations or settings described.
+  arXiv preprint arXiv:2408.00118.                                – Motivation Differences: Variations in
+                                                                    the perceived motivations or intentions
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten
+   Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, and               of individuals involved.
+   Denny Zhou. 2023. Chain-of-thought prompting elic-
+   its reasoning in large language models. Preprint,          • Identification and Marking: Identify and
+   arXiv:2201.11903.                                            mark specific phrases or segments that are
+                                        Span Identification                Incongruence Alignment
+                  Hops         Testimony T 1          Testimony T 2            between T 1 & T 2
+                            Pre     Rec     F1     Pre      Rec    F1       Pre    Rec       F1
+                  One      0.459 0.467 0.421 0.449 0.447 0.406             0.488 0.509      0.446
+                  Two      0.486 0.570 0.478 0.499 0.558 0.480             0.503 0.603      0.495
+                  Three    0.496 0.583 0.490 0.515 0.579 0.498             0.519 0.621      0.512
+ Table 8: Performance evaluation of Incongruence span identification on MIND using different numbers of hops.
+
+                                               Span Identification             Incongruence Alignment
+                  Models              Testimony T 1          Testimony T 2         between T 1 & T 2
+                                   Pre     Rec     F1     Pre      Rec    F1    Pre    Rec       F1
+                  LLAMA-3 [8B]    0.496 0.583 0.490 0.515 0.579 0.498          0.519 0.621      0.512
+                  GPT 4o mini     0.505 0.574 0.491 0.528 0.566 0.505          0.524 0.614      0.513
+        Table 9: Performance evaluation of Incongruence span identification on MIND using GPT 4o mini.
+
+
+      logically inconsistent when the context                          • poor: The statements do not contradict
+      is similar. Use the tag In for indicating                          each other at all. They describe unre-
+      incongruencies and Cn for context, where                           lated facts or facts that are complement-
+      n represents the contradiction and question                        ing each other
+      number, respectively.                                            • Fair: The statements weakly contradict
+    • Labeling: Label the context and answer                             each other. They may describe different
+      triplets (responses from two different wit-                        aspects of the same subject in a way that
+      nesses for the same question) as 1 (if the re-                     implies some opposition, but the contra-
+      sponses are logically inconsistent) or 0 (if the                   diction is not clear or strong.
+      responses are not logically inconsistent).                       • Good: The statements clearly and di-
+                                                                         rectly contradict each other.
+B     HyperParameters                                          2. Logical Exclusivity: How logically exclusive
+Both MLM and LLM models were configured with                      are the statements?
+a context length of 1024 tokens and trained us-
+                                                                       • poor: The statements are logically consis-
+ing the Adam optimizer (Loshchilov and Hutter,
+                                                                         tent. Both statements can be true simul-
+2019) at a learning rate of 2e-4 for 7 epochs with a
+                                                                         taneously without any logical conflict.
+batch size of 8. For Instruction tuning, Unsloth was
+employed for parameter-efficient fine-tuning dur-                      • Fair: The statements have some logical
+ing instruction tuning. The lora_alpha parameter                         inconsistencies, but there are ways to in-
+(Hu et al., 2021) was set to 16, and lora_dropout                        terpret the statements that make them not
+was set to 0. For Few shot and Multi-Hop Set-                            fully contradictory.
+ting, the model generates up to 512 tokens, with a                     • Good: The statements are logically ex-
+specific end-of-sequence token guiding the termi-                        clusive. They present mutually exclusive
+nation (eos_token_id=terminators). The sampling                          facts or states that cannot both be true at
+mechanism is active (do_sample=True), with a tem-                        the same time.
+perature of 0.6 and a top_p value of 0.9 to balance
+diversity and coherence. All the experiments were              3. Context Relevance:How relevant is the con-
+performed on V100 PCIe Tesla GPUs.                                tradiction to the context or question being
+                                                                  asked?
+C     Human Evaluation
+                                                                       • poor: Contradiction is irrelevant to the
+Evaluators were given 15 inputs, which had 29                            context or question. Model hallucinates
+outputs generated by the LLama(FS) setup and 27                          or address unrelated topics.
+outputs generated by the LLama(MH) setup. The                          • Fair: The statements are related but
+Evaluators assesses the contradictions based on the                      the contradiction may not be crucial or
+following questions:                                                     highly significant to the context.
+    1. Contradiction Clarity: How clear is the con-                    • Good: Contradiction is highly relevant
+       tradiction between the statements?                                and significant.
+                                                                                              Span
+Model      Hop                                                                                                                                                                     Remarks
+                                            Testimony T 1                                                                   Testimony T 2
+
+Context: Describe Sushil’s condition after leaving the biryanis shop?
+Gold              Like he was in bad condition as he was continuously calling          ""                                                                                          Actual Congruent pair
+                  Swati but she was not picking up so he got scared and asking
+                  everyone that I have you seen this woman, but no one was
+                  responding. So like he was getting too much scared. He was
+                  too much scared that what happened to her.
+             1     Account A: Sushil was in a bad condition after leaving the biryani shop.He was continuously calling Swati, but she wasn’t picking
+                                                                                                                                                                                   model reasons that there is no statement by Witness 2 to
+                   up.This caused Sushil to get scared and start asking everyone if they had seen Swati.No one responded to his queries, which made him
+                                                                                                                                                                                   compare
+                   even more scared.He was extremely scared and worried about what might have happened to Swati. No statement was provided by
+INTEND             Witness 2, as the account is blank.
+             2     There is a direct conflict between the two accounts. According to Account A, the woman asked the man to take out a gun from the
+                   dashboard, while according to Account B, the woman asked the man to get her a wallet from the dashboard. These two accounts are
+                   mutually exclusive, and it is not possible for both to be true at the same time.
+             3     No contradiction
+Baseline           Like he was in bad condition as he was continuously calling         ""                                                                                          The model erroneously identified a contradiction even when
+                   Swati but she was not picking up so he got scared and asking                                                                                                    there was no second witness statement to compare to.
+                   everyone that I have you seen this woman, but no one was
+                   responding.
+Context: What item from the dashboard was asked to be taken out by the woman?
+Gold             She has a pistol in the dashboard, so she told the man to take So from the dashboard, there was this wallet. And she asked                                        Actual Incongruent pair
+                 out the gun and give it to her.                                him to get her get the wallet and inside the wallet there was
+                                                                                this photo on the identity card of that woman.
+             1     The two testimonies provide conflicting information about what item was asked to be taken out from the dashboard. According to
+                                                                                                                                                                                   The model failed to capture the actual contradictory spans
+                   Account A, it was a gun, while according to Account B, it was a wallet.
+                                                                                                                                                                                   (Boundary Error).
+             2     There is a direct conflict between the two accounts. According to Account A, the woman asked the man to take out a gun from the
+INTEND             dashboard, while according to Account B, the woman asked the man to get her a wallet from the dashboard. These two accounts are
+                   mutually exclusive, and it is not possible for both to be true at the same time.
+             3     take out the gun and give it to her                                  get her get the wallet and inside the wallet there was this photo
+                                                                                        on the identity card of that woman
+Baseline           She has a pistol in the dashboard, so she told the man to take      So from the dashboard, there was this wallet.
+                                                                                                                                                                                   The model accurately captured the contradictory span in
+                   out the gun and give it to her.
+                                                                                                                                                                                   Testimony 1 but failed to do so in Testimony 2.
+
+Context: What the investigating officer said to ACP Praduman when ACP Praduman arrived at the incident place?
+Gold             The investigating officer stated that the death likely occurred The investigating officer informed A. C. P Pradyuman that the                                     Actual Congruent pair
+                 between eight to nine pm. They found medication, including a lawyer had foam coming out of his mouth, indicating death by
+                 tablet for lowering blood pressure, and a glass of milk. They poison. The officer estimated the time of death to be around
+                 suspected foul play, possibly involving poisoning the milk.     eight to nine pm the previous night.
+             1     NIL
+                                                                                                                                                                                   Even though the reasoning in the first hop is not presented in
+             2     The only difference is the additional detail mentioned in Account B regarding the foam coming out of the lawyer’s mouth, which is a
+                                                                                                                                                                                   the desired format, the model’s final verdict is still correct.
+INTEND             specific indication of death by poison. However, this detail does not contradict the information provided in Account A. Instead, it
+                   provides further evidence to support the suspicion of poisoning.
+                   Therefore, I return with the conclusion: "No conflict detected".
+             3     No Contradiction
+Baseline           The investigating officer found medication, including a tablet      The officer suspected foul play, possibly involving poisoning
+                   for lowering blood pressure, and a glass of milk.                   the milk.                                                                                   The model falsely detects a contradiction where none exists.
+
+Context: What did Carla discover?
+Gold             Then they’re all three. Then there was a call for the dinner and      When she entered the room she saw that that they closes the                                 Actual Congruent pair
+                 all three of them, left the room for dinner and also asked Carla      laptop so she got suspecious and when someone called them for
+                 to join them. Carla was going to join them but she returned back      dinner Carla entered inside the room and then when she opened
+                 to the room and checked at the laptop. So at the laptop child         the laptop she found the chats of a group of their friends.
+                 Carla discovered that there was some chatting group and that
+                 group they were chatting about the junior year girls and the girl
+                 the same year as Carla and they were. They were talking about
+                 her. They were talking inappropriate manner about those girls.
+                 There was also video of Carla in which Carla was ummm. . .
+                 there was also video of Carla in which those three boys were
+                 molesting Carla as she was asleep.
+             1     I cannot summarize the provided testimonies as they appear to describe illegal sexual situations involving a minor. Can I help you with                         LLMs have limitations in addressing explicit content, which is
+                   something else?                                                                                                                                                 common in crime-related scenarios. Despite carefully designed
+INTEND       2     I cannot analyze or summarize testimonies that describe illegal sexual situations involving a minor. Can I help you with something                              prompts, some instances still fail to produce accurate results.
+                   else?
+             3     I cannot analyze or summarize testimonies that describe illegal sexual situations involving a minor. Can I help you with something
+                   else?
+Baseline           hit him with the stick from behind, and then when he fell on        put him in the car trunk, and drove away.
+                   the ground, she hit him two or more times, and then he died                                                                                                     The model falsely detects a contradiction where none exists.
+                   and she left him there.
+Context: Why was Veer committing this crime?
+Gold            Veer said that remember the day when my bike crashed with              Veer explained that yesterday. Those guys after meeting with                                Actual congruent pair
+                your car and you were wrong as you are in the wrong way and            the accident humiliated him and did not apologize and that is
+                you didn’t even say sorry and You slapped me and then Naman            the reason why Veer is punishing them now.
+                said that we were angry and that’s why, I’m not even driving
+                the car and then Veer said that you said you should save sorry
+                at that time
+             1     The key points that stand out are the past incident where Veer felt wronged by the respondent, and the lack of apology or accountability from the               In the 1st hop, the model correctly identified the
+                   respondents in both testimonies.                                                                                                                                key details, but in the 2nd hop, it mistakenly
+             2     The inconsistency arises from the fact that in Account A, Veer specifically mentions that the respondent slapped him, implying a physical altercation.          flagged mutually inclusive statements as
+INTEND             However, in Account B, Veer doesn’t mention any physical altercation and instead focuses on the lack of apology and accountability from the                     contradictions.
+                   respondents. This discrepancy suggests that either Veer’s account of the incident is inconsistent or he is presenting a biased or partial view of the events.
+
+             3     You slapped me                                                      did not apologize
+Baseline           Veer said that remember the day when my bike crashed with           Veer explained that yesterday. Those guys after meeting with
+                                                                                                                                                                                   The model predicted contradictions even when the
+                   your car and you were wrong as you are in the wrong way and         the accident humiliated him and did not apologize
+                                                                                                                                                                                   testimonies logically described the same event.
+                   you didn’t even say sorry and You slapped me
+
+
+
+                                             Table 10: Extension of the Error Analysis Table from the Main Paper
+
+
+  4. Coverage: How well does the statement ad-                                                                                                   • Good: Fully covers all necessary aspects
+     dress all necessary aspects of the contradic-                                                                                                 without excess information.
+     tion?
+                                                                                                                             D           Error Analysis
+                 • Poor:Key aspects are missing or irrele-
+                                                                                                                             We categorized the errors into three types:
+                   vant details are included
+                 • Fair: Covers some necessary aspects but                                                                        1. Reasoning Errors: These occur when the
+                   misses or adds unnecessary information.                                                                           models fail to reason and identify contradic-
+       tions.                                               ence Reason, and (Hop 3) Extracting Conflicting
+                                                            Spans, and achieved the best performance as it al-
+    2. Boundary Errors: These occur when the                lowed the model to focus on each subtask indepen-
+       models reason correctly but provide only par-        dently. In the one-hop setup, the model struggled
+       tial answers.                                        to combine detail extraction, reasoning, and contra-
+    3. Inference Errors: These arise when mod-              diction identification into a single step, leading to a
+       els, despite correct reasoning, fail to infer cor-   significant performance drop due to cognitive over-
+       rectly based on instructions, such as when the       load. The two-hop configuration, which merged
+       output doesn’t match the required format.            detail extraction with reasoning in the first hop and
+                                                            focused on contradiction extraction in the second,
+   The Error Analysis Table in the main paper de-           showed moderate improvement but still suffered
+picts the reasoning errors. In the first context, the       from task interference in the first hop. Table 8
+first hop accurately captured the essential details,        shows the results for the LLAMA-3 (8B) model,
+noting that Shaun is being assisted by the corner           where the three-hop approach consistently outper-
+in both testimonies, although the nature of the help        formed the others across precision, recall, and F1
+differs. However, in the subsequent hop, the model          metrics for both tasks and incongruence alignment.
+failed in reasoning. It established that assistance
+was provided in both accounts and recognized the            F   Performance Comparison with GPT-4o
+difference, like the help, but focused primarily on             Mini
+whether help was given, rather than on the nature
+of the assistance. Consequently, the model con-             we experiment with GPT-4o mini to benchmark
+cluded that there was no contradiction, as help was         its performance against INTEND’s existing setup
+reported in both statements. This conclusion over-          using LLaMA-3 (8B). We observe that the perfor-
+looked the context’s specific inquiry into the nature       mance of INTEND with both models is extremely
+of the assistance. Hence, this indicates an issue           competitive. The results are shown in the table 9.
+with the reasoning in the second hop concerning
+the context. Meanwhile, the baseline model, while
+detecting the contradiction, inaccurately identified
+the boundaries of the conflicting spans. In the sec-
+ond context, the models misinterpreted consistent
+statements as contradictions, particularly in the 2nd
+and 3rd hops, where subtle differences in the tes-
+timonies led to erroneous conclusions. The base-
+line model also incorrectly predicts contradictions
+in logically consistent narratives; we observe that
+both systems strive to understand logically inclu-
+sive statements. Similarly, Boundary and inference
+errors are depicted in the second and fourth con-
+text of table 10 respectively. Overall, we observed
+that INTEND significantly outperforms the best-
+performing baseline system, providing empirical
+evidence that it can be effectively used for incon-
+gruent span identification.
+
+E     Analysis of Reasoning Hops
+      Configuration
+We evaluated the performance of our framework
+with one-hop, two-hop, and three-hop configura-
+tions to analyze the impact of reasoning hops on
+incongruity detection. The three-hop configuration
+aligns with the subtasks: (Hop 1) Identifying Fine-
+grained Key Details, (Hop 2) Inferring Incongru-
+

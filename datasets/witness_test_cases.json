@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "description": "شهادات شهود عربية مصممة لاختبار نظام كشف التناقضات",
+    "total": 20,
+    "contradiction": 12,
+    "no_contradiction": 8
+  },
+  "cases": [
+    {
+      "case_id": "W001",
+      "expected": "contradiction",
+      "conflict_type": "appearance",
+      "witnesses": {
+        "شاهد_1": "رأيت رجلاً طويلاً يرتدي معطفاً أسود.",
+        "شاهد_2": "الشخص كان قصيراً ويلبس جاكيت رمادي."
+      }
+    },
+    {
+      "case_id": "W002",
+      "expected": "contradiction",
+      "conflict_type": "time",
+      "witnesses": {
+        "شاهد_1": "وصل المشتبه به الساعة التاسعة مساءً.",
+        "شاهد_2": "الرجل وصل بعد منتصف الليل."
+      }
+    },
+    {
+      "case_id": "W003",
+      "expected": "contradiction",
+      "conflict_type": "count",
+      "witnesses": {
+        "شاهد_1": "الجاني كان وحيداً لا يرافقه أحد.",
+        "شاهد_2": "شفت الشخص ومعه شخص ثاني واقف بالباب."
+      }
+    },
+    {
+      "case_id": "W004",
+      "expected": "contradiction",
+      "conflict_type": "location",
+      "witnesses": {
+        "شاهد_1": "السيارة جاءت من اليمين بسرعة كبيرة.",
+        "شاهد_2": "المركبة كانت قادمة من اليسار."
+      }
+    },
+    {
+      "case_id": "W005",
+      "expected": "contradiction",
+      "conflict_type": "appearance",
+      "witnesses": {
+        "شاهد_1": "السيارة كانت حمراء اللون.",
+        "شاهد_2": "العربية كانت بيضاء مش حمراء."
+      }
+    },
+    {
+      "case_id": "W006",
+      "expected": "contradiction",
+      "conflict_type": "time",
+      "witnesses": {
+        "شاهد_1": "سمعت الانفجار الساعة الثامنة صباحاً.",
+        "شاهد_2": "الانفجار صار بعد الظهر مش الصبح."
+      }
+    },
+    {
+      "case_id": "W007",
+      "expected": "contradiction",
+      "conflict_type": "appearance",
+      "witnesses": {
+        "شاهد_1": "الزلمة كان نحيف وطويل.",
+        "شاهد_2": "الشخص كان ضخم وقصير."
+      }
+    },
+    {
+      "case_id": "W008",
+      "expected": "contradiction",
+      "conflict_type": "count",
+      "witnesses": {
+        "شاهد_1": "كانوا ثلاثة أشخاص داخل السيارة.",
+        "شاهد_2": "ما كان في السيارة غير شخص واحد."
+      }
+    },
+    {
+      "case_id": "W009",
+      "expected": "contradiction",
+      "conflict_type": "appearance",
+      "witnesses": {
+        "شاهد_1": "شعر المشتبه به كان أسود وطويل.",
+        "شاهد_2": "الرجل كان أصلع ما عنده شعر."
+      }
+    },
+    {
+      "case_id": "W010",
+      "expected": "contradiction",
+      "conflict_type": "location",
+      "witnesses": {
+        "شاهد_1": "الحادثة صارت أمام المدرسة.",
+        "شاهد_2": "الحادثة كانت خلف المستشفى مش قدام المدرسة."
+      }
+    },
+    {
+      "case_id": "W011",
+      "expected": "contradiction",
+      "conflict_type": "time",
+      "witnesses": {
+        "شاهد_1": "المتهم غادر المكان قبل العاشرة بعشر دقائق.",
+        "شاهد_2": "الشخص طلع بعد الساعة الحادية عشرة بالليل."
+      }
+    },
+    {
+      "case_id": "W012",
+      "expected": "contradiction",
+      "conflict_type": "appearance",
+      "witnesses": {
+        "شاهد_1": "المشتبه به كان يرتدي بنطلون أزرق.",
+        "شاهد_2": "لابس بنطلون أسود مش أزرق."
+      }
+    },
+    {
+      "case_id": "W013",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "رأيت رجلاً طويلاً يرتدي معطفاً أسود دخل المحل.",
+        "شاهد_2": "الشخص كان طويلاً ولابس معطف داكن ودخل المحل."
+      }
+    },
+    {
+      "case_id": "W014",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "السيارة وقفت أمام البيت الساعة السابعة.",
+        "شاهد_2": "المركبة كانت واقفة قدام البيت مساءً."
+      }
+    },
+    {
+      "case_id": "W015",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "المشتبه به أخذ الحقيبة وركض.",
+        "شاهد_2": "الجاني حمل الشنطة وهرب بسرعة."
+      }
+    },
+    {
+      "case_id": "W016",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "كان وحيداً ويمشي بشكل طبيعي.",
+        "شاهد_2": "الشخص كان لحاله يسير."
+      }
+    },
+    {
+      "case_id": "W017",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "السيارة الحمراء وقفت وبعدين انطلقت.",
+        "شاهد_2": "العربية الحمراء توقفت لحظة ثم مشت."
+      }
+    },
+    {
+      "case_id": "W018",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "الرجل كان يرتدي قميصاً أبيض.",
+        "شاهد_2": "لاحظت شخص بقميص فاتح اللون."
+      }
+    },
+    {
+      "case_id": "W019",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "دخل المحل ولم يتحدث مع أحد.",
+        "شاهد_2": "الشخص دخل وما حكى مع حدا."
+      }
+    },
+    {
+      "case_id": "W020",
+      "expected": "no_contradiction",
+      "conflict_type": "none",
+      "witnesses": {
+        "شاهد_1": "الحادثة صارت الساعة التاسعة والنصف مساءً.",
+        "شاهد_2": "كانت الساعة حوالي العاشرة إلا ربع بالليل."
+      }
+    }
+  ]
+}

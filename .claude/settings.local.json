@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where py:*)",
+      "Bash(where python3.exe)",
+      "Bash(where python.exe)",
+      "Bash(curl -L \"https://hf-mirror.com/xlm-roberta-base/resolve/main/config.json\" -o \"C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\nli_base\\\\config.json\" --max-time 60)",
+      "Bash(curl -L \"https://hf-mirror.com/xlm-roberta-base/resolve/main/tokenizer_config.json\" -o \"C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\nli_base\\\\tokenizer_config.json\" --max-time 60)",
+      "Bash(curl -L \"https://hf-mirror.com/xlm-roberta-base/resolve/main/special_tokens_map.json\" -o \"C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\nli_base\\\\special_tokens_map.json\" --max-time 60)",
+      "Bash(curl -L \"https://hf-mirror.com/xlm-roberta-base/resolve/main/sentencepiece.bpe.model\" -o \"C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\nli_base\\\\sentencepiece.bpe.model\" --max-time 120)",
+      "Bash(curl -L \"https://hf-mirror.com/xlm-roberta-base/resolve/main/tokenizer.json\" -o \"C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\nli_base\\\\tokenizer.json\" --max-time 120)",
+      "Bash(powershell:*)",
+      "Bash(py:*)",
+      "Bash(ollama --version)",
+      "Bash(ollama list:*)",
+      "Bash(\"C:/Users/Owner/AppData/Local/Programs/Python/Python313/python.exe\" src/report_generator.py)",
+      "Bash(\"C:/Users/Owner/AppData/Local/Programs/Python/Python313/python.exe\" run.py)",
+      "Bash(\"C:/Users/Owner/AppData/Local/Programs/Python/Python313/python.exe\" src/contradiction_engine.py)",
+      "Bash(\"C:/Users/Owner/AppData/Local/Programs/Python/Python313/python.exe\" -m py_compile C:/Users/Owner/Desktop/ConsistencyAi/app.py)",
+      "Bash(python3 -c ' *)",
+      "Bash(python *)",
+      "Bash(iconv -f utf-8 -t utf-8)",
+      "Bash(where python3.11)",
+      "Bash(where python3.10)",
+      "Read(//c/Users/Owner/AppData/Local/Programs/**)",
+      "Bash(systeminfo)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('Model:', d.get\\('_name_or_path', d.get\\('model_type','?'\\)\\)\\); print\\('Labels:', d.get\\('id2label','?'\\)\\)\")",
+      "Bash(dir C:\\\\Users\\\\Owner\\\\Desktop\\\\ConsistencyAi\\\\models\\\\cache\\\\xlm_nli *)",
+      "Bash(cmd *)",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python313/python.exe *)",
+      "Bash(grep *)",
+      "Bash(where python *)",
+      "Bash(ollama ps *)",
+      "Bash(python3 *)",
+      "Bash(del _patch_extractor.py _patch_aligner.py _patch_tests.py)"
+    ]
+  }
+}

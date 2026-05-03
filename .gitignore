@@ -1,0 +1,66 @@
+# ===== API Keys & Secrets =====
+.env
+.env.*
+config.local.py
+secrets.py
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# ===== Virtual Environment =====
+venv/
+env/
+.venv/
+.env/
+
+# ===== Models (ثقيلة جداً للـ GitHub) =====
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# ===== Output & Debug Files =====
+output/
+*.log
+debug_*.json
+tmp_*.json
+
+# ===== Dataset Files (كبيرة الحجم) =====
+datasets/arabic_nli_26lang_raw_combined.csv
+datasets/sts1validation.xlsx
+datasets/sts2test.xlsx
+datasets/sts3train.xlsx
+datasets/cleaned/
+datasets/prepared/
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ===== Misc =====
+*.tmp
+*.bak
+*.swp
