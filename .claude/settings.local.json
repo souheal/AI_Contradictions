@@ -32,7 +32,24 @@
       "Bash(where python *)",
       "Bash(ollama ps *)",
       "Bash(python3 *)",
-      "Bash(del _patch_extractor.py _patch_aligner.py _patch_tests.py)"
+      "Bash(del _patch_extractor.py _patch_aligner.py _patch_tests.py)",
+      "Bash(bash -c \"cd /c/Users/Owner/Desktop/ConsistencyAi && python test_location.py\")",
+      "Bash(curl -s http://localhost:11434)",
+      "Bash(curl -s http://localhost:11434/api/tags)",
+      "Bash(nvidia-smi *)",
+      "Bash(curl *)",
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(python3.exe -c \"print\\('ok'\\)\")",
+      "PowerShell(Get-Process | Where-Object { $_.Name -match 'uvicorn|python|cloudflared|ngrok' } | Select-Object Name, Id)",
+      "Bash(awk '{print $9, $5}')",
+      "Bash(xargs ls *)",
+      "Bash(git check-ignore *)",
+      "Bash(git add *)",
+      "Bash(git rm *)",
+      "Bash(rm -rf v2/ArabicNER/.git)",
+      "Bash(git restore *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
     ]
   }
 }

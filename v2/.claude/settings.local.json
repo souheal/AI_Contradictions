@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(python -c \"import transformers; print\\('transformers:', transformers.__version__\\)\")",
+      "Bash(python -c \"import torch; print\\('torch:', torch.__version__\\)\")",
+      "Bash(python -c \"import pandas; print\\('pandas:', pandas.__version__\\)\")",
+      "Bash(python -c \"import matplotlib; print\\('matplotlib:', matplotlib.__version__\\)\")",
+      "Bash(python3 -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(conda --version)",
+      "Bash(pip3 --version)",
+      "Bash(pip --version)",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe -c \"import sys; print\\(sys.version\\)\")",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe -c \"import transformers; print\\('transformers ok'\\)\")",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe -c \"import torch; print\\('torch ok'\\)\")",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe -c \"import pandas; print\\('pandas ok'\\)\")",
+      "Bash(C:/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe -c \"import matplotlib; print\\('matplotlib ok'\\)\")",
+      "Bash(grep -E \"\\\\.\\(csv|json\\)$\")",
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(cmd *)",
+      "Bash(where jupyter *)",
+      "Bash(where conda *)",
+      "Read(//c/Users/Owner/anaconda3/**)",
+      "Read(//c/Users/Owner/miniconda3/**)",
+      "Read(//c/Users/Owner/AppData/Local/Programs/Python//**)",
+      "Bash(/c/Users/Owner/AppData/Local/Programs/Python/Python311/python.exe *)",
+      "Bash(nvidia-smi *)",
+      "Bash(xargs grep *)",
+      "Bash(pip show *)",
+      "PowerShell(tail *)",
+      "PowerShell(& \"C:\\\\Users\\\\Owner\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\Scripts\\\\pip.exe\" install \"torchtext==0.17.0\" --index-url https://download.pytorch.org/whl/cpu)",
+      "Read(//c/Users/Owner/AppData/Local/Temp/claude/C--Users-Owner-Desktop-TheLastTimeIsNow/c35a4618-dcef-4848-bb58-6ab5e298ff92/tasks/**)",
+      "PowerShell(& \"C:\\\\Users\\\\Owner\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\Scripts\\\\pip.exe\" uninstall torchtext torchdata -y)",
+      "PowerShell(& \"C:\\\\Users\\\\Owner\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python311\\\\Scripts\\\\pip.exe\" install \"torch==2.5.1+cu121\" --index-url https://download.pytorch.org/whl/cu121)",
+      "Bash(python3.exe --version)",
+      "Bash(py --version)",
+      "Bash(py *)",
+      "Bash(python3.exe -c \"import json; nb=json.load\\(open\\('wojood_eae_paper.ipynb'\\)\\); [print\\(f'Cell {i}: {c[\\\\\"cell_type\\\\\"]} | {str\\(c[\\\\\"source\\\\\"]\\)[:100]}'\\) for i,c in enumerate\\(nb['cells']\\)]\")"
+    ]
+  }
+}
