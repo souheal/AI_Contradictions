@@ -159,6 +159,15 @@ ATTRIBUTE_VALUE_MAPS: dict[str, dict[str, list[str]]] = {
         "exited_vehicle":    ["exited_vehicle",    "نزل من السيارة", "خرج من السيارة"],
         "did_not_exit":      ["did_not_exit_vehicle", "لم ينزل", "لم يخرج من السيارة"],
     },
+
+    "location": {
+        "north": ["الشمالي", "شمال", "الباب الشمالي", "من الشمال"],
+        "south": ["الجنوبي", "جنوب", "الباب الجنوبي", "من الجنوب"],
+        "east":  ["الشرقي",  "شرق",  "الباب الشرقي",  "من الشرق"],
+        "west":  ["الغربي",  "غرب",  "الباب الغربي",  "من الغرب"],
+        "front": ["الامامي", "الأمامي", "الباب الأمامي", "الباب الامامي", "أمام", "امام"],
+        "back":  ["الخلفي",  "الباب الخلفي", "خلف"],
+    },
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -182,6 +191,7 @@ EXCLUSIVE_VALUE_PAIRS_HARD: dict[str, list[tuple[str, str]]] = {
     "appearance_height": [("tall", "short")],
     # Same person cannot head to two different destinations simultaneously
     "destination":       [("exit", "cashier"), ("alley", "main_street")],
+    "location":          [("north", "south"), ("east", "west"), ("front", "back")],
 }
 
 EXCLUSIVE_VALUE_PAIRS_SOFT: dict[str, list[tuple[str, str]]] = {

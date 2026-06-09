@@ -1,427 +1,281 @@
-# Arabic Multi-Witness Contradiction Analysis System
-## نظام تحليل تناقضات شهادات الشهود بالعربية
+# ConsistencyAi — نظام كشف التناقض بين شهادات الشهود
 
-نظام NLP متكامل يستقبل شهادات شهود متعددة باللغة العربية ويكشف التناقضات بينها تلقائياً، مع شرح مفصل لكل تناقض وتقييم لموثوقية كل شاهد.
+<div dir="rtl">
 
----
+نظام ذكاء اصطناعي متكامل لتحليل شهادات الشهود باللغة العربية واكتشاف التناقضات تلقائياً، مُصمَّم لدعم التحقيقات الجنائية والإجراءات القضائية.
 
-## المشكلة التي يحلها هذا النظام
-
-في القضايا الجنائية والقانونية، يُدلي عدة شهود بشهاداتهم حول نفس الحادثة. تحديد التناقضات بين هذه الشهادات يدوياً عملية بطيئة ومرهقة وعرضة للخطأ البشري. هذا النظام يؤتمت هذه العملية بالكامل.
+</div>
 
 ---
 
-## المتطلبات الأساسية
+## Overview
 
-- Python 3.10 أو أحدث
-- مفتاح Anthropic API (Claude)
-- اتصال بالإنترنت (لتحميل النماذج أول مرة)
-- ذاكرة RAM: 8 GB على الأقل (النماذج تحتاج ~4 GB)
+**ConsistencyAi** is an NLP-based system that automatically detects contradictions across multiple Arabic witness testimonies. It extracts atomic claims, aligns them across witnesses, applies hybrid NLI + symbolic reasoning, scores contradictions, and identifies the outlier witness — all with full Arabic language support including dialects.
 
 ---
 
-## التثبيت
+## Features
 
-### 1. استنساخ المشروع
+- **Atomic Claim Extraction** — Break each testimony into single, verifiable facts
+- **Hybrid Contradiction Detection** — Combines NLI (mDeBERTa / XLM-RoBERTa) with symbolic rules
+- **Witness Reliability Scoring** — موثوق / متوسط / مشكوك فيه / غير موثوق
+- **Outlier Detection** — Identifies which witness deviates most from the consensus
+- **4-Hop LLM Reasoning** — Optional Ollama integration (Qwen2.5:7b) for deep analysis
+- **Arabic NER** — Entity extraction with AraBERT / AraElectra (v2)
+- **Arabic Speech Recognition** — Whisper-based ASR with Syrian dialect → MSA translation
+- **Two Interfaces** — Tkinter GUI (`app.py`) and FastAPI REST server (`api.py`)
+- **Structured Reports** — JSON + human-readable Arabic text reports
+
+---
+
+## Project Structure
+
+```
+ConsistencyAi/
+├── app.py                        # Tkinter GUI (Arabic interface)
+├── api.py                        # FastAPI REST server
+├── config.py                     # Thresholds & central configuration
+├── requirements.txt              # Python dependencies
+│
+├── src/                          # Core pipeline modules
+│   ├── claim_extractor.py        # Extract atomic claims from testimonies
+│   ├── claim_schema.py           # Attribute schema & structural comparator
+│   ├── claim_aligner.py          # Align claims across witnesses
+│   ├── contradiction_engine.py   # Main hybrid detection engine
+│   ├── nli_detector.py           # NLI-based inference
+│   ├── llm_analyzer.py           # Ollama 4-hop reasoning
+│   └── report_generator.py       # Report builder (text + JSON)
+│
+├── scripts/                      # Training & evaluation utilities
+│   ├── train_nli.py              # Fine-tune mDeBERTa on Arabic NLI
+│   ├── evaluate.py               # Evaluate against ground truth
+│   ├── prepare_datasets.py       # Data preprocessing & splits
+│   ├── gen_cases.py              # Synthetic test case generation
+│   └── clean_nli_data.py         # NLI data dedup & format cleanup
+│
+├── model2/                       # Case summarizer module
+│   └── case_summarizer.py
+│
+├── v2/                           # Version 2 — Arabic NER experiments
+│   ├── ArabicNER/                # ArabINER package (IOB sequence labeling)
+│   ├── contradiction_detection.ipynb
+│   ├── training_curves.png
+│   └── evaluation_results.png
+│
+├── tests/                        # Unit tests
+│   ├── test_claim_extractor.py
+│   ├── test_claim_schema.py
+│   ├── test_pipeline.py
+│   └── ...
+│
+└── datasets/                     # Evaluation benchmarks (small files only)
+    ├── contradiction_dataset.json
+    └── witness_test_cases.json
+```
+
+---
+
+## Installation
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/<your-username>/ConsistencyAi.git
 cd ConsistencyAi
-```
-
-### 2. إنشاء بيئة افتراضية
-
-```bash
-python -m venv venv
-
-# على Windows
-venv\Scripts\activate
-
-# على Linux/Mac
-source venv/bin/activate
-```
-
-### 3. تثبيت المكتبات
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 4. تثبيت نموذج NLI
+### Download NLI Model
 
 ```bash
 python download_nli_model.py
 ```
 
-هذا الأمر سيحمّل نموذج `mDeBERTa-v3-base-mnli-xnli` (~800 MB) مرة واحدة ويحفظه محلياً.
-
-### 5. إعداد متغيرات البيئة
-
-أنشئ ملف `.env` في جذر المشروع:
-
-```env
-ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxxxxxxx
-```
-
-أو ضع المفتاح مباشرة في `config.py`.
+> **Optional — LLM Analysis:** Install [Ollama](https://ollama.com) and pull the model:
+> ```bash
+> ollama pull qwen2.5:7b
+> ```
 
 ---
 
-## كيفية الاستخدام
+## Usage
 
-### طريقة 1: عبر الواجهة (Streamlit)
+### GUI (Tkinter)
 
 ```bash
-streamlit run app.py
+python app.py
 ```
 
-ثم افتح المتصفح على `http://localhost:8501` وأدخل الشهادات عبر الواجهة الرسومية.
+Add witness names and statements, then click **تحليل** to run the full pipeline. Results show color-coded contradictions (red = high, orange = medium, yellow = low) and witness reliability scores.
 
-### طريقة 2: تشغيل مباشر من سطر الأوامر
+### REST API (FastAPI)
 
 ```bash
-python run.py --input data/raw/my_case.json
+uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
-### طريقة 3: استخدام Python مباشرة
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET`  | `/health` | Server status |
+| `POST` | `/analyze` | Analyze witness testimonies (LLM + NER) |
+| `POST` | `/summarize` | Generate AI case summary |
+| `POST` | `/translate` | Syrian dialect → MSA translation |
+| `POST` | `/asr/transcribe` | Audio → Arabic text (Whisper) |
+| `GET`  | `/asr/jobs/{job_id}` | Check background job status |
 
-```python
-from src.pipeline import AnalysisPipeline
+Full API examples are in `Senior Ai.postman_collection.json`.
 
-pipeline = AnalysisPipeline()
+---
 
-case = {
-    "case_id": "case_01",
-    "case_description": "حادثة سرقة في محل تجاري",
-    "witnesses": [
-        {
-            "id": "w1",
-            "name": "شاهد 1",
-            "text": "رأيت رجلاً طويلاً يرتدي معطفاً أسود دخل المحل الساعة التاسعة"
-        },
-        {
-            "id": "w2",
-            "name": "شاهد 2",
-            "text": "كان الشخص قصيراً ويرتدي جاكيت رمادي، وصل قبل العاشرة"
-        }
-    ]
-}
+## Pipeline
 
-report = pipeline.analyze(case)
-print(report)
+```
+Input Testimonies (Arabic)
+        ↓
+Preprocessing & Normalization (diacritics, char normalization)
+        ↓
+Claim Extraction (atomic facts per witness)
+        ↓
+Cross-Witness Claim Alignment (semantic similarity)
+        ↓
+Contradiction Detection (NLI + Symbolic Rules)
+        ↓
+Outlier Detection (consensus-based scoring)
+        ↓
+Report Generation (JSON + Arabic text)
 ```
 
 ---
 
-## صيغة المدخلات (JSON)
+## Configuration (`config.py`)
 
-```json
-{
-  "case_id": "case_01",
-  "case_description": "وصف مختصر للقضية (اختياري)",
-  "witnesses": [
-    {
-      "id": "w1",
-      "name": "اسم الشاهد (اختياري)",
-      "text": "نص الشهادة الكاملة هنا..."
-    },
-    {
-      "id": "w2",
-      "name": "اسم الشاهد الثاني",
-      "text": "نص الشهادة الثانية..."
-    }
-  ]
-}
-```
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `OLLAMA_MODEL` | `qwen2.5:7b` | LLM model for reasoning hops |
+| `FINAL_AGREEMENT_THRESHOLD` | `0.80` | Min score for agreement |
+| `FINAL_CONTRADICTION_THRESHOLD` | `0.45` | Confirmed contradiction cutoff |
+| `FINAL_POSSIBLE_THRESHOLD` | `0.38` | Possible contradiction range |
+| `ALIGNMENT_THRESHOLD` | `0.75` | Semantic claim alignment threshold |
 
-**ملاحظات:**
-- يجب وجود شاهدين على الأقل
-- لا يوجد حد أقصى لعدد الشهود
-- النص يمكن أن يكون فصيحاً أو عامياً
-- لا يلزم تنسيق مسبق للنص
+**Reliability Labels:**
+
+| Score Range | Arabic Label | English |
+|-------------|-------------|---------|
+| 0.80 – 1.00 | موثوق | Reliable |
+| 0.60 – 0.80 | متوسط الموثوقية | Moderate |
+| 0.40 – 0.60 | مشكوك فيه | Questionable |
+| 0.00 – 0.40 | غير موثوق | Unreliable |
+
+**Severity Levels:** عالي (≥0.85) · متوسط (≥0.60) · منخفض (<0.60)
 
 ---
 
-## صيغة المخرجات
+## Contradiction Types Detected
 
-### التقرير الهيكلي (JSON)
-
-```json
-{
-  "report_id": "RPT_001",
-  "case_id": "case_01",
-  "generated_at": "2026-05-03T10:30:00",
-  "summary": {
-    "total_witnesses": 3,
-    "total_claims_extracted": 47,
-    "total_contradictions": 12,
-    "overall_consistency": 0.68
-  },
-  "witness_scores": [
-    {
-      "witness_id": "w1",
-      "consistency_score": 0.82,
-      "reliability_label": "موثوق",
-      "contradictions": 4,
-      "agreements": 18
-    },
-    {
-      "witness_id": "w2",
-      "consistency_score": 0.45,
-      "reliability_label": "مشكوك فيه",
-      "contradictions": 11,
-      "agreements": 9
-    }
-  ],
-  "outlier": {
-    "witness_id": "w2",
-    "reason": "أعلى معدل تناقض مع بقية الشهود"
-  },
-  "contradictions": [
-    {
-      "contradiction_id": "C001",
-      "severity": "high",
-      "dimension": "appearance",
-      "witness_a": "w1",
-      "witness_b": "w2",
-      "claim_a": "كان يرتدي معطفا اسود",
-      "claim_b": "كان يرتدي جاكيت رمادي",
-      "explanation": "الشاهد الأول يصف اللون بأنه أسود بينما الشاهد الثاني يصفه بالرمادي",
-      "confidence": 0.91
-    }
-  ]
-}
-```
-
-### التقرير النصي (AI Summary)
-
-النظام يولّد أيضاً تقريراً نصياً بالعربية بأسلوب قانوني رسمي يتضمن:
-1. ملخص القضية
-2. أبرز التناقضات المكتشفة
-3. تقييم موثوقية كل شاهد
-4. الشاهد الأكثر اختلافاً وسبب ذلك
-5. التوصية النهائية
+| Type | Example |
+|------|---------|
+| Appearance | "طويل" vs "قصير" — height conflict |
+| Object | "كان يحمل حقيبة" vs "لم يحمل شيئاً" |
+| Payment | "دفع" vs "لم يدفع" |
+| Movement | "دخل" vs "خرج" |
+| Time | "الساعة التاسعة" vs "بعد العاشرة" |
+| Count | "وحيداً" vs "مع شخص آخر" |
+| Location | "أمام الباب" vs "خلف الطاولة" |
 
 ---
 
-## كيف يعمل النظام (12 مرحلة)
+## v2 — Arabic NER Experiments
 
-```
-Input → Preprocessing → Segmentation → Claim Extraction
-→ 6Ws Structuring → Axis Classification → Claim Alignment
-→ Contradiction Detection → Explainability
-→ Aggregation → Outlier Detection → Report Generation
-```
+The `v2/` directory contains experimental work for entity-level contradiction detection:
 
-| المرحلة | الاسم | الوصف |
-|---------|-------|-------|
-| 1 | Input Layer | استقبال الشهادات بصيغة JSON |
-| 2 | Arabic Preprocessing | إزالة التشكيل، توحيد الحروف، التنظيف |
-| 3 | Sentence Segmentation | تقسيم كل شهادة إلى جمل منفصلة |
-| 4 | Atomic Claim Extraction | استخراج الادعاءات الذرية عبر Claude API |
-| 5 | 6Ws Structuring | تحويل كل ادعاء إلى بنية (من/ماذا/أين/متى) |
-| 6 | Axis Classification | تصنيف كل ادعاء (مظهر/وقت/مكان/فعل...) |
-| 7 | Claim Alignment ⭐ | ربط الادعاءات المتشابهة عبر الشهود |
-| 8 | Contradiction Detection | كشف التناقض بـ NLI + قواعد منطقية |
-| 9 | Explainability | شرح كل تناقض بالتفصيل |
-| 10 | Aggregation & Scoring | حساب درجة موثوقية كل شاهد |
-| 11 | Outlier Detection | تحديد الشاهد الأكثر اختلافاً |
-| 12 | Report Generation | إنتاج التقرير النهائي |
+- **ArabicNER** — Fine-tuning AraBERT on NER with IOB tagging (ArabINER package)
+- **Wojood** — Nested NER dataset variant
+- **contradiction_detection.ipynb** — NLI experiments, training curves, evaluation plots
+- **best_nli_model / best_araelectra_model** — Fine-tuned checkpoint configs
+
+> Note: Large model binary files (`.bin`, `.safetensors`, `.pt`) are excluded from the repo via `.gitignore`. Download them separately.
 
 ---
 
-## النماذج المستخدمة
+## Training
 
-| المهمة | النموذج |
-|--------|---------|
-| استخراج الادعاءات والتمثيل البنيوي | Claude API (claude-haiku-4-5) |
-| التشابه الدلالي (Embeddings) | paraphrase-multilingual-mpnet-base-v2 |
-| كشف التناقض الدلالي (NLI) | mDeBERTa-v3-base-mnli-xnli |
-| التقرير النهائي | Claude API (claude-sonnet-4-6) |
-
----
-
-## فئات التناقضات التي يكشفها النظام
-
-| النوع | مثال |
-|-------|-------|
-| `attribute_conflict` | "أسود" مقابل "رمادي" |
-| `negation_conflict` | "كان يحمل سلاحاً" مقابل "لم يكن يحمل شيئاً" |
-| `time_conflict` | "الساعة التاسعة" مقابل "بعد العاشرة" |
-| `location_conflict` | "أمام الباب" مقابل "خلف الطاولة" |
-| `count_conflict` | "شخص واحد" مقابل "شخصان" |
-| `sequence_conflict` | اختلاف في ترتيب الأحداث |
-| `semantic_conflict` | تناقض دلالي غير مباشر |
-
----
-
-## بنية الملفات
-
-```
-ConsistencyAi/
-├── src/
-│   ├── preprocessing/
-│   │   ├── arabic_cleaner.py      # المعالجة الأولية للعربية
-│   │   └── segmenter.py           # تقطيع الجمل
-│   ├── extraction/
-│   │   ├── claim_extractor.py     # استخراج الادعاءات (Claude)
-│   │   └── structurer.py          # التمثيل البنيوي 6Ws
-│   ├── classification/
-│   │   └── axis_classifier.py     # تصنيف المحور
-│   ├── alignment/
-│   │   └── claim_aligner.py       # مطابقة الادعاءات
-│   ├── contradiction/
-│   │   ├── nli_detector.py        # كشف NLI
-│   │   ├── rule_detector.py       # الكشف القاعدي
-│   │   └── contradiction_engine.py
-│   ├── explainability/
-│   │   └── explainer.py           # شرح التناقضات
-│   ├── aggregation/
-│   │   ├── scorer.py              # تقييم الموثوقية
-│   │   └── outlier.py             # كشف الشاهد المختلف
-│   └── reporting/
-│       └── report_generator.py    # التقرير النهائي
-├── datasets/                       # بيانات التقييم
-├── models/                         # النماذج المحمّلة محلياً
-├── output/                         # التقارير الناتجة
-├── tests/                          # اختبارات الوحدة
-├── app.py                          # واجهة Streamlit
-├── run.py                          # تشغيل من سطر الأوامر
-├── config.py                       # الإعدادات والعتبات
-├── download_nli_model.py           # تحميل نموذج NLI
-└── requirements.txt
-```
-
----
-
-## الإعدادات (config.py)
-
-```python
-# عتبات كشف التناقض
-ALIGNMENT_THRESHOLD = 0.75       # الحد الأدنى للتشابه لمقارنة ادعاءين
-CONTRADICTION_THRESHOLD = 0.75   # فوقه = تناقض مؤكد
-POSSIBLE_CONTRADICTION_THRESHOLD = 0.40  # فوقه = تناقض محتمل
-
-# أوزان النموذج الهجين
-NLI_WEIGHT = 0.5
-RULES_WEIGHT = 0.5
-
-# نموذج الـ Embeddings
-EMBEDDING_MODEL = "paraphrase-multilingual-mpnet-base-v2"
-
-# نماذج Claude
-EXTRACTION_MODEL = "claude-haiku-4-5-20251001"   # سريع وأرخص
-SUMMARY_MODEL = "claude-sonnet-4-6"              # أقوى للتقرير النهائي
-```
-
----
-
-## تشغيل الاختبارات
+### Fine-tune NLI Model
 
 ```bash
-# اختبار كل المراحل
+python scripts/train_nli.py
+```
+
+### Evaluate System
+
+```bash
+python scripts/evaluate.py
+```
+
+### Generate Synthetic Test Cases
+
+```bash
+python scripts/gen_cases.py
+```
+
+---
+
+## Running Tests
+
+```bash
 python -m pytest tests/ -v
-
-# اختبار مرحلة محددة
-python -m pytest tests/test_claim_extractor.py -v
-
-# تقييم الأداء الكامل على dataset التقييم
-python evaluation/evaluate.py
 ```
 
 ---
 
-## مشاكل شائعة وحلولها
+## Tech Stack
 
-**مشكلة: `ANTHROPIC_API_KEY not found`**
-```
-تأكد من وضع المفتاح في ملف .env أو config.py
-```
-
-**مشكلة: بطء شديد عند أول تشغيل**
-```
-طبيعي — النموذجان (NLI + Embeddings) يُحمَّلان للذاكرة مرة واحدة
-من الاستدعاء الثاني سيكون أسرع
-```
-
-**مشكلة: `OutOfMemoryError`**
-```
-قلل حجم الـ batch في config.py:
-BATCH_SIZE = 8  # بدلاً من 32
-```
-
-**مشكلة: نتائج ضعيفة على النصوص العامية**
-```
-النظام مُحسَّن للفصحى. للعامية، ابدأ بزيادة:
-ALIGNMENT_THRESHOLD = 0.65  # أكثر تساهلاً
-```
+| Component | Technology |
+|-----------|-----------|
+| Contradiction NLI | mDeBERTa-v3-base-mnli-xnli, XLM-RoBERTa |
+| Sentence Embeddings | sentence-transformers (multilingual) |
+| Arabic NER (v2) | AraBERT, AraElectra |
+| LLM Reasoning | Ollama — Qwen2.5:7b |
+| ASR | OpenAI Whisper |
+| GUI | Tkinter |
+| REST API | FastAPI + Uvicorn |
+| Training | PyTorch + HuggingFace Transformers |
 
 ---
 
-## مثال كامل
+## Example Input / Output
 
-**المدخل:**
+**Input:**
 ```json
 {
-  "case_id": "theft_001",
-  "case_description": "سرقة من محل تجاري",
   "witnesses": [
-    {
-      "id": "w1",
-      "text": "رأيت رجلاً طويلاً يرتدي معطفاً أسود دخل المحل الساعة التاسعة صباحاً وكان وحيداً"
-    },
-    {
-      "id": "w2",
-      "text": "كان الشخص قصيراً ويرتدي جاكيت رمادي، وصل مع شخص آخر قبل العاشرة"
-    },
-    {
-      "id": "w3",
-      "text": "لاحظت رجلاً بمعطف داكن اللون دخل نحو التاسعة والنصف وكان بمفرده"
-    }
+    { "id": "w1", "text": "رأيت رجلاً طويلاً بمعطف أسود دخل الساعة التاسعة وكان وحيداً" },
+    { "id": "w2", "text": "كان الشخص قصيراً بجاكيت رمادي، وصل مع شخص آخر قبل العاشرة" },
+    { "id": "w3", "text": "لاحظت رجلاً بملابس داكنة دخل نحو التاسعة والنصف وكان بمفرده" }
   ]
 }
 ```
 
-**المخرج المتوقع:**
-- **4 تناقضات مكتشفة:**
-  - w1 ↔ w2: اختلاف في الطول (طويل vs قصير) — شدة: عالية
-  - w1 ↔ w2: اختلاف في لون الملابس (أسود vs رمادي) — شدة: متوسطة
-  - w1 ↔ w2: اختلاف في عدد الأشخاص (وحيد vs مع شخص آخر) — شدة: عالية
-  - w1 ↔ w2: اختلاف في الوقت (9:00 vs قبل 10:00) — شدة: منخفضة
-- **تقييم الموثوقية:**
-  - w1: 0.82 — موثوق
-  - w3: 0.78 — موثوق
-  - w2: 0.31 — غير موثوق
-- **الشاهد المختلف:** w2
+**Output (summary):**
+```
+التناقضات المكتشفة: 4
+- w1 ↔ w2: طول (طويل vs قصير) — شدة: عالية ✗
+- w1 ↔ w2: لون الملابس (أسود vs رمادي) — شدة: متوسطة ✗
+- w1 ↔ w2: عدد الأشخاص (وحيد vs مع آخر) — شدة: عالية ✗
+- w1 ↔ w2: الوقت (9:00 vs قبل 10:00) — شدة: منخفضة ✗
+
+الشاهد المختلف: w2 (غير موثوق — 0.31)
+```
 
 ---
 
-## المتطلبات الأكاديمية
+## License
 
-هذا مشروع تخرج. الـ dataset المستخدم للتقييم يحتوي على:
-- 50 سيناريو جنائي
-- 150 شهادة (3 لكل سيناريو)
-- ~300 زوج مشروح (contradiction / no_contradiction)
-
-مقاييس الأداء المُبلَّغ عنها في الورقة:
-| المهمة | المقياس |
-|--------|---------|
-| كشف التناقض | F1-Score |
-| تصنيف نوع التناقض | Accuracy |
-| تحديد الشاهد المختلف | Accuracy |
+Graduation project — all rights reserved.
 
 ---
 
-## التقنيات المستخدمة
+<div dir="rtl">
 
-- **Python 3.10+**
-- **Anthropic Claude API** — استخراج الادعاءات والتقرير النهائي
-- **sentence-transformers** — التشابه الدلالي متعدد اللغات
-- **HuggingFace Transformers** — نموذج NLI
-- **CAMeL Tools** — معالجة النصوص العربية
-- **Streamlit** — الواجهة التفاعلية
-- **FastAPI** — REST API (اختياري)
+## الفريق
 
----
+مشروع تخرج — تخصص الذكاء الاصطناعي / معالجة اللغات الطبيعية
 
-*مشروع تخرج — تخصص الذكاء الاصطناعي / معالجة اللغات الطبيعية*
+</div>

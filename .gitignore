@@ -60,6 +60,32 @@ desktop.ini
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
+# ===== Large Binaries & Executables =====
+ngrok.exe
+*.exe
+*.rar
+*.zip
+*.gz
+*.tar
+
+# ===== Report & Debug Output =====
+report/
+
+# ===== Large Dataset Files =====
+datasets/cleaned.rar
+datasets/cleaned/
+v2/hadath_nli_train.csv
+v2/hadath_nli_val.csv
+v2/hadath_nli_test.csv
+v2/Wojood/
+v2/ARBERTv2_local/
+v2/ArabicNER-Wojood_local/
+v2/best_araelectra_model/
+v2/best_nli_model/
+
+# ===== Claude Internal =====
+.claude/settings.local.json
+
 # ===== Misc =====
 *.tmp
 *.bak

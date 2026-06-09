@@ -49,7 +49,7 @@ SUBJECT_PATTERNS = {
 OBJECT_WORDS = ("حقيبة", "شنطة", "علبة", "غرض", "شيء", "محفظة", "هاتف", "كيس", "صندوق")
 SPEED_WORDS = {"بسرعة", "سريعا", "سريعًا", "ببطء", "بهدوء", "مسرعا", "مسرعًا"}
 HEIGHT_WORDS = {"طويل", "قصير", "متوسط"}
-COLOR_WORDS = {"أسود", "اسود", "أبيض", "ابيض", "داكن", "غامق", "فاتح", "أزرق", "ازرق", "أحمر", "احمر"}
+COLOR_WORDS = {"أسود", "اسود", "أبيض", "ابيض", "داكن", "غامق", "فاتح", "أزرق", "ازرق", "أحمر", "احمر", "رمادي", "بني", "أخضر", "اخضر", "أصفر", "اصفر", "بنفسجي"}
 LOCATION_WORDS = {"داخل", "خارج", "أمام", "امام", "خلف", "عند", "بجانب", "في", "شمال", "جنوب"}
 
 RELATION_GROUPS = {
@@ -81,7 +81,8 @@ TIME_RE = re.compile(
     r"التاسعة|العاشرة|الحادية عشرة|الثامنة|السابعة|الصباح|المساء|الليل)"
 )
 LOCATION_RE = re.compile(
-    r"(داخل\s+\S+|خارج\s+\S+|أمام\s+\S+|امام\s+\S+|خلف\s+\S+|عند\s+\S+|بجانب\s+\S+|في\s+\S+|شمال\s+\S+|جنوب\s+\S+)"
+    r"(داخل\s+\S+|خارج\s+\S+|أمام\s+\S+|امام\s+\S+|خلف\s+\S+|عند\s+\S+|بجانب\s+\S+|في\s+\S+|شمال\s+\S+|جنوب\s+\S+|"
+    r"من\s+الباب\s+\S+|الباب\s+\S+|الشمالي|الجنوبي|الشرقي|الغربي|الامامي|الأمامي|الخلفي)"
 )
 VEHICLE_RE = re.compile(r"(سيارة(?:\s+\S+){0,3}|مركبة(?:\s+\S+){0,3})")
 OBSERVATION_NEGATION_RE = re.compile(
@@ -324,8 +325,14 @@ def _extract_object_phrase(text: str) -> str | None:
 
 def _extract_clothing_phrase(text: str) -> str | None:
     normalized = normalize_arabic(text)
-    match = re.search(r"(?:يرتدي|لابس)\s+(.+)", normalized)
-    return match.group(1).strip() if match else None
+    match = re.search(r"(?:يرتدي|لابس|كان عليه|يلبس)\s+(.+)", normalized)
+    if match:
+        return match.group(1).strip()
+    for item in ("سترة", "جاكيت", "بدلة", "عباءة", "كنزة"):
+        if item in normalized:
+            idx = normalized.find(item)
+            return normalized[idx:idx + 30].strip()
+    return None
 
 
 def _derived_claims(claim: dict[str, Any]) -> list[dict[str, Any]]:
@@ -484,10 +491,16 @@ def _classify_claim(claim: dict[str, Any]) -> dict[str, Any]:
     if any(term in text for term in ("يحمل صندوق", "معه صندوق", "يمسك صندوق", "صندوق بيده", "كان يحمل صندوق")):
         return _set_claim_fields(claim, "object", "object_presence", "box", 0.92)
 
-    if any(term in text for term in ("بدون حقيبة", "من دون حقيبة", "ليس معه حقيبة", "لم يكن يحمل حقيبة", "بلا حقيبة")):
+    if any(term in text for term in ("لم يكن يحمل اي حافظة", "لم يكن يحمل أي حافظة", "لم يحمل اي حافظة", "لم يحمل أي حافظة", "لم يحمل حافظة", "لا يحمل حافظة", "بدون حافظة", "من دون حافظة", "لم اره يحمل حافظة", "لم اره يحمل اي حافظة", "لم يكن معه حافظة", "بلا حافظة")):
+        return _set_claim_fields(claim, "object", "object_presence", "without_container", 0.95)
+
+    if any(term in text for term in ("يحمل حافظة", "معه حافظة", "يمسك حافظة", "حافظة بيده", "كان يحمل حافظة")):
+        return _set_claim_fields(claim, "object", "object_presence", "with_container", 0.92)
+
+    if any(term in text for term in ("بدون حقيبة", "من دون حقيبة", "ليس معه حقيبة", "لم يكن يحمل حقيبة", "بلا حقيبة", "لم ير احد يحمل حقيبة", "ما كان يحمل حقيبة", "لم يحمل حقيبة", "لا يحمل حقيبة", "لم يكن يحمل اي حقيبة", "لم يكن يحمل أي حقيبة", "لم يحمل اي حقيبة", "لم يحمل أي حقيبة", "ما يحمل حقيبة", "بدون اي حقيبة", "بدون أي حقيبة", "لم اره يحمل اي حقيبة", "لم اره يحمل حقيبة", "لم أره يحمل أي حقيبة", "لم أره يحمل حقيبة", "لم اشاهده يحمل حقيبة", "لم اشاهده يحمل اي حقيبة", "لم أشاهده يحمل حقيبة", "لم أشاهده يحمل أي حقيبة", "لم ار معه حقيبة", "لم ار معه اي حقيبة", "لم أر معه حقيبة", "لم أر معه أي حقيبة", "لم يكن معه حقيبة", "لم يكن معه اي حقيبة", "لم يكن معه أي حقيبة")):
         return _set_claim_fields(claim, "object", "object_presence", "without_bag", 0.95)
 
-    if any(term in text for term in ("يحمل حقيبة", "معه حقيبة", "يمسك حقيبة", "حقيبة بيده", "يحمل شنطة")):
+    if any(term in text for term in ("يحمل حقيبة", "معه حقيبة", "يمسك حقيبة", "حقيبة بيده", "يحمل شنطة", "يحمل حقيبه")):
         return _set_claim_fields(claim, "object", "object_presence", _extract_object_phrase(text) or "with_bag", 0.9)
 
     vehicle = _extract_vehicle(text)

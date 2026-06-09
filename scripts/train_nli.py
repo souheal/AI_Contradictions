@@ -28,7 +28,7 @@ MAX_LENGTH  = 256
 BATCH_SIZE  = 8        # أصغر بسبب mDeBERTa disentangled attention
 GRAD_ACCUM  = 8        # effective batch = 64
 EPOCHS      = 6
-LEARNING_RATE = 1e-5
+LEARNING_RATE = 2e-5
 SEED        = 42
 
 LABEL2ID = {"entailment": 0, "neutral": 1, "contradiction": 2}
@@ -165,9 +165,10 @@ training_args = TrainingArguments(
     gradient_accumulation_steps=GRAD_ACCUM,
 
     learning_rate=LEARNING_RATE,
-    warmup_ratio=0.1,
+    warmup_ratio=0.15,
     weight_decay=0.01,
-    lr_scheduler_type="linear",
+    lr_scheduler_type="cosine",
+    label_smoothing_factor=0.1,
 
     eval_strategy="epoch",
     save_strategy="epoch",

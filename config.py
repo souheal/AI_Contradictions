@@ -21,7 +21,7 @@ OLLAMA_MODEL = "qwen2.5:7b"
 # Thresholds
 # =============================================
 MIN_SIGNAL_THRESHOLD          = 0.20
-FINAL_AGREEMENT_THRESHOLD     = 0.55
+FINAL_AGREEMENT_THRESHOLD     = 0.80
 FINAL_POSSIBLE_THRESHOLD      = 0.38
 FINAL_CONTRADICTION_THRESHOLD = 0.45
 

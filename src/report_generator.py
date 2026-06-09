@@ -32,7 +32,7 @@ def _build_result_line(index: int, item: dict) -> list[str]:
     claim_a = item["claim_a"]
     claim_b = item["claim_b"]
     return [
-        f"[{index}] {item['witness_a']} <-> {item['witness_b']} | {AXIS_LABELS.get(item['axis'], item['axis'])} | {item['final']['verdict']} | {item['final']['final_score']:.2f}",
+        f"[{index}] {item['witness_a']} <-> {item['witness_b']} | {AXIS_LABELS.get(item['axis'], item['axis'])} | {item['final']['verdict']}",
         f"  - {item['witness_a']}: {claim_a['original_text']}",
         f"  - {item['witness_b']}: {claim_b['original_text']}",
         f"  - reason: {'; '.join(item['rule'].get('reasons', []))}",
@@ -62,7 +62,7 @@ def build_text_report(report: dict, case_id: str = "CASE-001") -> str:
     ]
     for witness_id, score in report["witness_scores"].items():
         lines.append(
-            f"- {witness_id}: {score['consistency_score']:.0%} | {score['reliability_label']} | contradictions={score['contradictions']} possible={score['possible']} agreements={score['agreements']}"
+            f"- {witness_id}: {score['reliability_label']} | contradictions={score['contradictions']} possible={score['possible']} agreements={score['agreements']}"
         )
 
     outlier = report["outlier"]
@@ -71,8 +71,7 @@ def build_text_report(report: dict, case_id: str = "CASE-001") -> str:
             "",
             "Most Divergent Witness",
             f"- witness: {outlier['witness_id']}",
-            f"- consistency: {outlier['consistency_score']:.0%}",
-            f"- significant gap: {outlier['gap_from_next']:.0%}" if outlier["is_significant"] else "- significant gap: no",
+            f"- significant gap: {'yes' if outlier['is_significant'] else 'no'}",
         ]
     )
 
@@ -347,8 +346,7 @@ def format_display_report(display_report: dict[str, Any]) -> str:
     if cross_c:
         add("── SYMBOLIC CONTRADICTIONS (cross-attribute) ──────────")
         for r in cross_c:
-            add(f"  {r['witness_a']} vs {r['witness_b']}"
-                f"  score={r['final']['final_score']}")
+            add(f"  {r['witness_a']} vs {r['witness_b']}")
             add(f"    A: {r['claim_a'].get('attribute')} ="
                 f" {r['claim_a'].get('normalized_value')}")
             add(f"    B: {r['claim_b'].get('attribute')} ="

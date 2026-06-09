@@ -393,10 +393,9 @@ class App(tk.Tk):
         o = report["outlier"]
         self._write_line("الشاهد الأكثر اختلافًا عن باقي الشهادات", "section")
         self._write_sep()
-        self._write(f"  {o['witness_id']} - ", "bold")
-        self._write(f"معدل الاتساق: {o['consistency_score']:.0%}\n")
+        self._write(f"  {o['witness_id']}\n", "bold")
         if o["is_significant"]:
-            self._write(f"  فارق واضح عن باقي الشهود: {o['gap_from_next']:.0%}\n", "orange")
+            self._write(f"  فارق واضح عن باقي الشهود\n", "orange")
 
         contradictions = report.get("contradictions", [])
         self._write_line(f"\nالتناقضات المؤكدة ({len(contradictions)})", "section")
@@ -411,7 +410,6 @@ class App(tk.Tk):
                 self._write(f"\n  [{i}] ", "bold")
                 self._write(f"{severity}  ", color)
                 self._write(f"|  {axis}  |  {result['witness_a']} <-> {result['witness_b']}\n", "bold")
-                self._write(f"      درجة التناقض: {result['final']['final_score']:.2f}\n", "dim")
                 self._write(f"      {result['witness_a']}: ", "dim")
                 self._write(f"\"{result['claim_a']['text']}\"\n")
                 self._write(f"      {result['witness_b']}: ", "dim")
@@ -426,7 +424,7 @@ class App(tk.Tk):
             for i, result in enumerate(possible, 1):
                 axis = AXIS_LABELS.get(result["axis"], result["axis"])
                 self._write(
-                    f"\n  [{i}] {axis}  |  {result['witness_a']} <-> {result['witness_b']}  |  درجة: {result['final']['final_score']:.2f}\n",
+                    f"\n  [{i}] {axis}  |  {result['witness_a']} <-> {result['witness_b']}\n",
                     "orange",
                 )
                 self._write(f"      {result['witness_a']}: \"{result['claim_a']['text']}\"\n")
@@ -448,6 +446,21 @@ class App(tk.Tk):
         except Exception:
             pass
 
+        self._write_line("\n\nملخص القضية", "section")
+        self._write_sep()
+        self.status_lbl.configure(text="جارٍ إنشاء الملخص...", fg=YELLOW)
+        threading.Thread(target=self._summary_thread, args=(report,), daemon=True).start()
+
+    def _summary_thread(self, report: dict):
+        try:
+            from model2.case_summarizer import generate_case_summary
+            summary = generate_case_summary(report)
+        except Exception as e:
+            summary = f"خطأ في إنشاء الملخص: {e}"
+        self.after(0, lambda: self._show_summary(summary))
+
+    def _show_summary(self, summary: str):
+        self._write_line(summary)
         self.analyze_btn.configure(state="normal", text="تحليل الشهادات")
         self.status_lbl.configure(text="اكتمل التحليل", fg=GREEN)
 

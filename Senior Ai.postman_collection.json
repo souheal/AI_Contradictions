@@ -1,0 +1,140 @@
+{
+  "info": {
+    "_postman_id": "3a52244f-7e43-4932-890d-7c490d0fdd99",
+    "name": "Senior Ai",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "24012774",
+    "_collection_link": "https://go.postman.co/collection/24012774-3a52244f-7e43-4932-890d-7c490d0fdd99?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Reasoning",
+      "item": [
+        {
+          "name": "reasoning get",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"facts\": [\r\n        \"أحمد محمد قتل خالد علي\",\r\n        \"أحمد محمد استخدم مسدس\",\r\n        \"أحمد محمد هرب بعد الجريمة\",\r\n        \"الجريمة وقعت في حي المزة\",\r\n        \"الجريمة وقعت بتاريخ 15 مايو 2024\",\r\n        \"الشرطة ألقت القبض على أحمد محمد\",\r\n        \"الضحية خالد علي نقل إلى المستشفى\",\r\n        \"الضحية خالد علي يبلغ من العمر 40 عاماً\",\r\n        \"الدافع كان خلاف مالي بين أحمد محمد وخالد علي\",\r\n        \"السلاح المستخدم كان مسدساً عيار 9 ملم\"\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://skedaddle-residency-campfire.ngrok-free.dev/generate",
+              "protocol": "https",
+              "host": [
+                "skedaddle-residency-campfire",
+                "ngrok-free",
+                "dev"
+              ],
+              "path": [
+                "generate"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reasoning get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://skedaddle-residency-campfire.ngrok-free.dev/generate/{{session_id}}",
+              "protocol": "https",
+              "host": [
+                "skedaddle-residency-campfire",
+                "ngrok-free",
+                "dev"
+              ],
+              "path": [
+                "generate",
+                "{{session_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Timeline",
+      "item": [
+        {
+          "name": "timeline",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"facts\": [\r\n        \"أحمد محمد قتل خالد علي\",\r\n        \"أحمد محمد استخدم مسدس\",\r\n        \"أحمد محمد هرب بعد الجريمة\",\r\n        \"الجريمة وقعت في حي المزة\",\r\n        \"الجريمة وقعت بتاريخ 15 مايو 2024\",\r\n        \"الشرطة ألقت القبض على أحمد محمد\",\r\n        \"الضحية خالد علي نقل إلى المستشفى\",\r\n        \"الضحية خالد علي يبلغ من العمر 40 عاماً\",\r\n        \"الدافع كان خلاف مالي بين أحمد محمد وخالد علي\",\r\n        \"السلاح المستخدم كان مسدساً عيار 9 ملم\"\r\n    ],\r\n    \"case_id\" : 1\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://skedaddle-residency-campfire.ngrok-free.dev/graph/build",
+              "protocol": "https",
+              "host": [
+                "skedaddle-residency-campfire",
+                "ngrok-free",
+                "dev"
+              ],
+              "path": [
+                "graph",
+                "build"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Contradictions",
+      "item": [
+        {
+          "name": "Contradictions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"witnesses\": {\r\n    \"فادي\": \"أحمد محمد قتل خالد علي. أحمد محمد استخدم مسدس. أحمد محمد هرب بعد الجريمة.\",\r\n    \"شادي\": \"الجريمة وقعت في حي المزة. الجريمة وقعت بتاريخ 15 مايو 2024. الشرطة ألقت القبض على أحمد محمد. الضحية خالد علي نقل إلى المستشفى. الضحية خالد علي يبلغ من العمر 40 عاماً.\",\r\n    \"ماجد\": \"الدافع كان خلاف مالي بين أحمد محمد وخالد علي. السلاح المستخدم كان مسدساً عيار 9 ملم.\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://tapestry-oasis-spinout.ngrok-free.dev/analyze",
+              "protocol": "https",
+              "host": [
+                "tapestry-oasis-spinout",
+                "ngrok-free",
+                "dev"
+              ],
+              "path": [
+                "analyze"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

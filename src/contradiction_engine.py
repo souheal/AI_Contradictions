@@ -33,6 +33,13 @@ from src.nli_detector import get_nli_status, predict_nli
 COLOR_GROUPS = [
     {"اسود", "أسود", "سوداء", "داكن", "داكنة", "غامق", "غامقة"},
     {"ابيض", "أبيض", "بيضاء", "فاتح", "فاتحة"},
+    {"ازرق", "أزرق", "زرقاء", "زرقي"},
+    {"احمر", "أحمر", "حمراء", "حمر"},
+    {"رمادي", "رمادية", "رصاصي"},
+    {"اخضر", "أخضر", "خضراء", "خضر"},
+    {"بني", "بنية", "بنيه"},
+    {"اصفر", "أصفر", "صفراء"},
+    {"بنفسجي", "بنفسجية"},
 ]
 SYNONYM_GROUPS = [
     {"اسود", "أسود", "سوداء", "داكن", "داكنة", "غامق", "غامقة"},
@@ -50,8 +57,9 @@ ANTONYM_GROUPS = [
 ]
 HEIGHT_OPPOSITES = [({"طويل"}, {"قصير"})]
 LOCATION_OPPOSITES = [
-    ({"شمال"}, {"جنوب"}),
-    ({"امام", "أمام"}, {"خلف"}),
+    ({"شمال", "الشمالي", "north"}, {"جنوب", "الجنوبي", "south"}),
+    ({"امام", "أمام", "الامامي", "الأمامي", "front"}, {"خلف", "الخلفي", "back"}),
+    ({"شرق", "الشرقي", "east"}, {"غرب", "الغربي", "west"}),
 ]
 TIME_WORD_GROUPS = {
     "9": {"التاسعة", "٩", "9"},
@@ -917,6 +925,12 @@ def _symbolic_compare(pair: dict[str, Any]) -> tuple[str, float, list[str], str]
             return "agreement", _score_from_claims(claim_a, claim_b, 0.82), reasons, "symbolic"
 
     if axis == "location":
+        norm_a = claim_a.get("normalized_value")
+        norm_b = claim_b.get("normalized_value")
+        for left, right in [("north", "south"), ("east", "west"), ("front", "back")]:
+            if (norm_a == left and norm_b == right) or (norm_a == right and norm_b == left):
+                reasons.append("Opposite location descriptors were asserted for the same aligned fact.")
+                return "contradiction", _score_from_claims(claim_a, claim_b, 0.9), reasons, "symbolic"
         tokens_a = _tokens(value_a or claim_a.get("location"))
         tokens_b = _tokens(value_b or claim_b.get("location"))
         for left_group, right_group in LOCATION_OPPOSITES:
@@ -1309,6 +1323,19 @@ def _is_hard_object_presence_contradiction(pair: dict[str, Any]) -> bool:
            (resolved_a == "without_item" and resolved_b == "with_item")
 
 
+def _is_hard_location_contradiction(pair: dict[str, Any]) -> bool:
+    ca, cb = pair.get("claim_a", {}), pair.get("claim_b", {})
+    if ca.get("attribute") != "location" or cb.get("attribute") != "location":
+        return False
+    norm_a = ca.get("normalized_value")
+    norm_b = cb.get("normalized_value")
+    hard_opposites = [("north", "south"), ("east", "west"), ("front", "back")]
+    return any(
+        (norm_a == left and norm_b == right) or (norm_a == right and norm_b == left)
+        for left, right in hard_opposites
+    )
+
+
 def _classify_pair(pair: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     # Pre-Guard A: hard object_presence contradictions bypass SVL entirely.
     # with_item vs without_item is a structural logical impossibility — no
@@ -1317,6 +1344,15 @@ def _classify_pair(pair: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
         ca, cb = pair["claim_a"], pair["claim_b"]
         score = _score_from_claims(ca, cb, 0.85)
         reasons = ["Hard object_presence contradiction: with_item vs without_item is a logical impossibility."]
+        result = _make_result(pair, "contradiction", score, reasons, "symbolic")
+        debug = _make_debug_pair(pair, "contradiction", score, reasons, "symbolic", None)
+        return result, debug
+
+    # Pre-Guard B: hard location contradictions (north/south, front/back, east/west).
+    if _is_hard_location_contradiction(pair):
+        ca, cb = pair["claim_a"], pair["claim_b"]
+        score = _score_from_claims(ca, cb, 0.9)
+        reasons = [f"Opposite location directions: {ca.get('normalized_value')} vs {cb.get('normalized_value')}."]
         result = _make_result(pair, "contradiction", score, reasons, "symbolic")
         debug = _make_debug_pair(pair, "contradiction", score, reasons, "symbolic", None)
         return result, debug
@@ -1335,6 +1371,19 @@ def _classify_pair(pair: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
 
     verdict, score, reasons, evidence = _symbolic_compare(pair)
     stage = "symbolic"
+
+    # Guard C: NLI verification for symbolic agreements.
+    # The symbolic engine can match two claims as "agreement" based on axis/relation/value
+    # alone, but if the claims are actually about different events, NLI will return neutral.
+    if verdict == "agreement" and evidence == "symbolic":
+        _nli_verify = predict_nli(
+            pair["claim_a"].get("original_text", pair["claim_a"].get("text", "")),
+            pair["claim_b"].get("original_text", pair["claim_b"].get("text", "")),
+        )
+        if _nli_verify.get("available") and _nli_verify.get("verdict") != "agreement":
+            verdict = "neutral"
+            score = 0.0
+            reasons = list(reasons) + ["NLI verification: claims are not semantically equivalent — agreement blocked."]
 
     # Guard B: downgrade contradiction when SVL signals weak claim types.
     # Only fires when sv_suggestion == "downgrade" AND symbolic returned a hard
